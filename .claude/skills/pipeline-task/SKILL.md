@@ -20,10 +20,16 @@ Check docs before writing code that uses a package function you are not sure of.
 1. Context7 MCP. Coverage of R packages is poor, so give up after one miss.
 2. The package's own docs site (pkgdown, e.g. rspatial.org/terra, r-spatial.github.io/sf).
 3. R built-in help: `Rscript -e "help(fn, package = 'pkg')"`.
-4. Book skills built from `references/` (R for Data Science, Practical Statistics for Data Scientists, Fundamentals of Data Visualization). Use them for method and chart choices.
-5. Course slides in `course/`. Borrow their terms where they fit. Methods are not limited to the course (D19).
+4. Book skills. Load the one that matches the task:
 
-For any chart, also load the `dataviz` skill.
+   | Task | Skill |
+   |---|---|
+   | Import, clean, reshape, join, dates, missing values, EDA | `wickham-r4ds` |
+   | z-scores, t-tests, p-values, regression, trees, cross-validation, metrics | `bruce-practical-statistics` |
+   | Chart type, color, captions, maps, story order | `wilke-dataviz` and `dataviz` |
+
+   Cite the book chapter in the doc entry when it shaped a decision.
+5. Course slides in `course/`. Borrow their terms where they fit. Methods are not limited to the course (D19).
 
 ## 3. Build
 
