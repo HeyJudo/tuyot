@@ -35,7 +35,7 @@ Tuyot combines 37 years of province-level rice harvests (1987-2024) with El Niñ
 | Oceanic Niño Index (ONI) | [NOAA CPC](https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/ensostuff/ONI_v5.php) | Monthly, 1950-present |
 | CHIRPS rainfall | [UCSB CHC](https://www.chc.ucsb.edu/data/chirps) via [NOAA ERDDAP](https://coastwatch.pfeg.noaa.gov/erddap/griddap/chirps20GlobalMonthlyP05.html) | 0.05° grid, monthly, 1981-present |
 | Poverty incidence | [PSA](https://psa.gov.ph/statistics/poverty) | Province, 2018-2023 |
-| Province boundaries | Administrative level 2 shapefiles | Province |
+| Province boundaries | BetterGov (GeoJSON) | Province |
 
 ## Pipeline
 
