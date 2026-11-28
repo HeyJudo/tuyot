@@ -73,7 +73,7 @@ The workflow uses the `superpowers` and `ponytail` plugins, installed at user sc
 
 ## 4. Conventions
 
-- R only for project code. The brief requires RStudio. Python is allowed only for agent tooling, never in the deliverable.
+- R only for analysis code. The brief requires RStudio. The website in `web/` is display only (D39): it reads files R exports and computes nothing. Python is allowed only for agent tooling, never in the deliverable.
 - R is not on PATH. Use `"C:/Program Files/R/R-4.6.1/bin/Rscript.exe"`.
 - Best tool wins. Course methods are the minimum, not the limit. tidyverse, tidymodels and other packages are allowed when they do the job better. A method beyond the course must beat the simpler one on evidence (validation score, fit to the question) and be explainable in plain words.
 - Numbered scripts in `R/` (`01_...R`, `02_...R`). `R/run_all.R` runs them in order.
