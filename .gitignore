@@ -1,0 +1,15 @@
+# Copyrighted material: books and instructor's course files stay local
+references/
+course/
+docs/project-brief-ch7.png
+
+# Raw data is re-downloaded by the pipeline
+data/raw/
+
+# R session files
+.Rhistory
+.RData
+.Rproj.user/
+
+# Local agent settings
+.claude/settings.local.json
