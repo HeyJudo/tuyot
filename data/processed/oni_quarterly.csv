@@ -1,0 +1,157 @@
+year,quarter,oni_lag,enso_phase
+1987,1,0.745,El Nino
+1987,2,1.0767,El Nino
+1987,3,1.055,El Nino
+1987,4,1.2083,El Nino
+1988,1,1.31,El Nino
+1988,2,0.7633,El Nino
+1988,3,-0.295,Neutral
+1988,4,-1.075,La Nina
+1989,1,-1.485,La Nina
+1989,2,-1.5517,La Nina
+1989,3,-0.995,La Nina
+1989,4,-0.4867,Neutral
+1990,1,-0.245,Neutral
+1990,2,0.0433,Neutral
+1990,3,0.24,Neutral
+1990,4,0.2767,Neutral
+1991,1,0.3017,Neutral
+1991,2,0.2933,Neutral
+1991,3,0.375,Neutral
+1991,4,0.595,El Nino
+1992,1,0.9333,El Nino
+1992,2,1.3133,El Nino
+1992,3,1.2567,El Nino
+1992,4,0.5633,El Nino
+1993,1,-0.0383,Neutral
+1993,2,0.0717,Neutral
+1993,3,0.4983,Neutral
+1993,4,0.4583,Neutral
+1994,1,0.215,Neutral
+1994,2,0.1167,Neutral
+1994,3,0.1267,Neutral
+1994,4,0.2867,Neutral
+1995,1,0.605,El Nino
+1995,2,0.7583,El Nino
+1995,3,0.35,Neutral
+1995,4,-0.2583,Neutral
+1996,1,-0.7817,La Nina
+1996,2,-0.855,La Nina
+1996,3,-0.4917,Neutral
+1996,4,-0.2733,Neutral
+1997,1,-0.32,Neutral
+1997,2,-0.305,Neutral
+1997,3,0.24,Neutral
+1997,4,1.2417,El Nino
+1998,1,2.0433,El Nino
+1998,2,2.08,El Nino
+1998,3,1.1467,El Nino
+1998,4,-0.1883,Neutral
+1999,1,-1.0633,La Nina
+1999,2,-1.265,La Nina
+1999,3,-1.02,La Nina
+1999,4,-0.8783,La Nina
+2000,1,-1.1417,La Nina
+2000,2,-1.2867,La Nina
+2000,3,-0.9683,La Nina
+2000,4,-0.5667,La Nina
+2001,1,-0.5633,La Nina
+2001,2,-0.635,La Nina
+2001,3,-0.3817,Neutral
+2001,4,-0.1483,Neutral
+2002,1,-0.2067,Neutral
+2002,2,-0.1467,Neutral
+2002,3,0.155,Neutral
+2002,4,0.48,Neutral
+2003,1,0.8733,El Nino
+2003,2,0.855,El Nino
+2003,3,0.2583,Neutral
+2003,4,0.0233,Neutral
+2004,1,0.2117,Neutral
+2004,2,0.2683,Neutral
+2004,3,0.2067,Neutral
+2004,4,0.325,Neutral
+2005,1,0.5783,El Nino
+2005,2,0.5883,El Nino
+2005,3,0.3833,Neutral
+2005,4,0.0733,Neutral
+2006,1,-0.325,Neutral
+2006,2,-0.6583,La Nina
+2006,3,-0.4967,Neutral
+2006,4,0.05,Neutral
+2007,1,0.5767,El Nino
+2007,2,0.5267,El Nino
+2007,3,-0.0633,Neutral
+2007,4,-0.5633,La Nina
+2008,1,-1.1633,La Nina
+2008,2,-1.5683,La Nina
+2008,3,-1.2,La Nina
+2008,4,-0.54,La Nina
+2009,1,-0.4167,Neutral
+2009,2,-0.68,La Nina
+2009,3,-0.39,Neutral
+2009,4,0.29,Neutral
+2010,1,0.9083,El Nino
+2010,2,1.215,El Nino
+2010,3,0.52,El Nino
+2010,4,-0.6817,La Nina
+2011,1,-1.3733,La Nina
+2011,2,-1.2983,La Nina
+2011,3,-0.7867,La Nina
+2011,4,-0.525,La Nina
+2012,1,-0.7517,La Nina
+2012,2,-0.765,La Nina
+2012,3,-0.3683,Neutral
+2012,4,0.09,Neutral
+2013,1,0.2367,Neutral
+2013,2,-0.0617,Neutral
+2013,3,-0.2717,Neutral
+2013,4,-0.3317,Neutral
+2014,1,-0.2467,Neutral
+2014,2,-0.14,Neutral
+2014,3,0.0583,Neutral
+2014,4,0.2,Neutral
+2015,1,0.3983,Neutral
+2015,2,0.685,El Nino
+2015,3,0.865,El Nino
+2015,4,1.38,El Nino
+2016,1,2.085,El Nino
+2016,2,2.2867,El Nino
+2016,3,1.3617,El Nino
+2016,4,0.1367,Neutral
+2017,1,-0.3867,Neutral
+2017,2,-0.1833,Neutral
+2017,3,0.21,Neutral
+2017,4,0.1383,Neutral
+2018,1,-0.3283,Neutral
+2018,2,-0.6233,La Nina
+2018,3,-0.37,Neutral
+2018,4,0.1217,Neutral
+2019,1,0.655,El Nino
+2019,2,0.9517,El Nino
+2019,3,0.82,El Nino
+2019,4,0.5017,El Nino
+2020,1,0.4783,Neutral
+2020,2,0.6533,El Nino
+2020,3,0.355,Neutral
+2020,4,-0.2167,Neutral
+2021,1,-0.7767,La Nina
+2021,2,-0.9583,La Nina
+2021,3,-0.6417,La Nina
+2021,4,-0.4533,Neutral
+2022,1,-0.66,La Nina
+2022,2,-0.7867,La Nina
+2022,3,-0.7717,La Nina
+2022,4,-0.795,La Nina
+2023,1,-0.7933,La Nina
+2023,2,-0.5667,La Nina
+2023,3,0.065,Neutral
+2023,4,0.855,El Nino
+2024,1,1.5633,El Nino
+2024,2,1.6967,El Nino
+2024,3,0.9883,El Nino
+2024,4,0.2133,Neutral
+2025,1,-0.1683,Neutral
+2025,2,-0.2783,Neutral
+2025,3,-0.1333,Neutral
+2025,4,-0.14,Neutral
