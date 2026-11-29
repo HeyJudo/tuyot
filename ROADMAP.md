@@ -90,7 +90,7 @@ All outputs go to `data/processed/`.
 
 ## Phase 4. Layer 2: province x ecosystem x El Niño event
 
-- [ ] **4.1 Event list** | J | `R/14_events.R` -> `data/processed/events.csv`, updates `event_id` in `layer1.csv`
+- [x] **4.1 Event list** | J | `R/14_events.R` -> `data/processed/events.csv`, updates `event_id` in `layer1.csv`
   - An event is a run of back-to-back El Niño quarters. Strength = the peak ONI in the run (D29), taken from the 3-month seasons (see the 2.3 note in `PIPELINE.md`).
   - Done when: about 10-12 events are printed with start, end and peak ONI, the 2023-24 event is present, the list is compared side by side with NOAA's event list in the doc entry, and events before 1998 are marked less certain (flat edges and the 1994 calendar shift, see 3.1).
 - [ ] **4.2 Build Layer 2** | J | `R/15_layer2.R` -> `data/processed/layer2.csv`

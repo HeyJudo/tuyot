@@ -243,3 +243,35 @@ Layer 1 is one row per province, year, quarter and ecosystem. It sets each harve
 - Checks: `stopifnot` on 480 x 39 rows, every join keeping all rows, no repeated keys, no blanks in `expected_t`, `enso_phase` or `poverty_pct`, every `z_score` finite, `anomaly_t` = actual - expected, `anomaly_pct` blank exactly where expected < 500 t, and rain and `wet_shock` blank exactly in 2025.
 - In plain words: Layer 1 is one big table where every row is one province, one quarter and one kind of farm. Each row shows the actual harvest, the harvest we expected, and the gap between them. In normal years the gap averages about 0, which shows our "expected" is fair. In El Niño quarters the average gap is -7%, and 5.8% of them are unusually bad drops, about 3 times the share in normal quarters (1.7%).
 - Panel question: "Why measure the drop in standard deviations as well as in %?" Answer: a 20% drop is ordinary for a province whose harvest swings a lot and alarming for a steady one. The z-score divides each gap by that series' own normal swing, so -2 means unusually bad for that place. We use the swing from years the trend never saw, so the line is not drawn too tight.
+
+## Phase 4. Layer 2: province x ecosystem x El Niño event
+
+### 4.1 Event list
+- Script: `R/14_events.R`
+- Input -> output: `data/processed/oni_quarterly.csv`, `data/raw/oni.ascii.txt`, `data/processed/layer1.csv` -> `data/processed/events.csv` (12 rows: `event_id, start, end, n_quarters, n_dry_quarters, oni_peak, peak_season, oni_lag_peak, less_certain, certainty_note, noaa_from, noaa_to, noaa_peak`). Also fills `event_id` in `layer1.csv`.
+- What it does: groups back-to-back El Niño quarters into events and gives each one its strength, the highest 3-month ONI season among the months that feed the event's harvests. It then checks the list against NOAA's own episode rule.
+- Decisions: D29 (event = run of El Niño quarters, strength = peak), D60 (peak window, event names, less-certain line), D35 and D41 (`oni_peak` is on the same 3-month conventional ONI scale as the 2.4 / 2.6 / 3.0 scenarios).
+- Rows: 156 quarters -> 41 El Niño quarters -> 12 events. `layer1.csv` 18,720 -> 18,720. `event_id` is filled on the 4,822 El Niño rows and blank on the other 13,898. Every other column is byte-identical to 3.2's output, because Layer 1 is read and written back as text.
+- Events, side by side with NOAA's rule (ONI >= 0.5 for 5 or more overlapping seasons) applied to the same file:
+
+  | event_id | Harvest quarters | Quarters (Q1-Q2) | oni_peak (season) | NOAA episode | NOAA peak | Less certain |
+  |---|---|---|---|---|---|---|
+  | 1987-88 | 1987 Q1 to 1988 Q2 | 6 (4) | 1.49 (ASO 1987) | ASO 1986 to DJF 1988 | 1.49 | yes, flat-edge baseline |
+  | 1991-92 | 1991 Q4 to 1992 Q4 | 5 (2) | 1.54 (DJF 1992) | MJJ 1991 to MJJ 1992 | 1.54 | yes, 1994 shift |
+  | 1994-95 | 1995 Q1 to Q2 | 2 (2) | 0.97 (NDJ 1994) | SON 1994 to JFM 1995 | 0.97 | yes, 1994 shift |
+  | 1997-98 | 1997 Q4 to 1998 Q3 | 4 (2) | 2.37 (NDJ 1997) | AMJ 1997 to MAM 1998 | 2.37 | no |
+  | 2002-03 | 2003 Q1 to Q2 | 2 (2) | 1.19 (OND 2002) | JJA 2002 to JFM 2003 | 1.19 | no |
+  | 2004-05 | 2005 Q1 to Q2 | 2 (2) | 0.71 (NDJ 2004) | JAS 2004 to JFM 2005 | 0.71 | no |
+  | 2006-07 | 2007 Q1 to Q2 | 2 (2) | 0.88 (OND 2006) | ASO 2006 to DJF 2007 | 0.88 | no |
+  | 2009-10 | 2010 Q1 to Q3 | 3 (2) | 1.50 (NDJ 2009) | JJA 2009 to FMA 2010 | 1.50 | no |
+  | 2015-16 | 2015 Q2 to 2016 Q3 | 6 (3) | 2.59 (NDJ 2015) | SON 2014 to AMJ 2016 | 2.59 | no |
+  | 2018-19 | 2019 Q1 to Q4 | 4 (2) | 1.05 (NDJ 2018) | ASO 2018 to MJJ 2019 | 1.05 | no |
+  | 2019-20 | 2020 Q2 | 1 (1) | 0.75 (NDJ 2019) | SON 2019 to FMA 2020 | 0.75 | no |
+  | 2023-24 | 2023 Q4 to 2024 Q3 | 4 (2) | 1.99 (NDJ 2023) | MJJ 2023 to MAM 2024 | 1.99 | no |
+
+  All 12 NOAA-rule episodes that can feed 1987-2025 harvests match one event each, with the same peak. The 2026 episode (AMJ 2026 onward, 2.46 so far) is outside the harvest data.
+- Things to know: (1) 2018-19 and 2019-20 are split by 2020 Q1, whose `oni_lag` is 0.4783, only 0.02 below the line. NOAA's rule also splits them, so we keep the rule and do not merge by hand. (2) The 1986-88 episode starts in ASO 1986, but our first El Niño harvest quarter is 1987 Q1 (`oni_lag` 1986 Q4 = 0.18), so the 1987 data edge cuts nothing off. (3) `oni_peak` is higher than `oni_lag_peak` for every event, because a 6-month average sits below its highest 3-month season (2.3 note). (4) 2006-07 ties between OND and NDJ 2006 at 0.88. The first is kept, and the name is the same either way.
+- Review (Antigravity Gemini 4 Neon): reran the script in a temp folder and got byte-identical outputs. It found no off-by-one error in the quarter index, the feeding window or the names, and confirmed the `layer1.csv` change is exactly the 4,822 El Niño rows. Peak window alternatives: adding the run's own quarters or using only the Q1-Q2 feeding quarters changes 0 of 12 peaks, while dropping the lag (seasons in the run's own quarters) lowers 7 of 12 (2019-20 falls from 0.75 to 0.33). It found 3 weak checks and 1 latent bug, all fixed with no change to the outputs: a check that every in-window NOAA episode is matched (a merged 2018-20 run would have passed before), a no-gap check that replaces a check that was true by construction, an event with no Q1-Q2 quarter no longer gets marked "flat-edge", and the unmatched-episode printout now leaves out 2026.
+- Checks: `stopifnot` on 12 events with unique names, 2023-24 present, no gaps in the quarters or inside runs, every event matched to its own NOAA-rule episode and every in-window episode matched, the same peak as NOAA, `oni_peak` >= `oni_lag_peak`, 2015-16 the strongest at 2.59, and `event_id` filled exactly on El Niño rows.
+- In plain words: an El Niño event is a stretch of back-to-back El Niño harvest quarters. We found 12 from 1987 to 2025, the same 12 NOAA's own rule finds, with the same peak strength. The strongest are 2015-16 (2.59) and 1997-98 (2.37), the two events the 2026-27 scenarios compare against. The first 3 events are marked less certain because their expected harvest rests on weaker ground.
+- Panel question: "Why is 2015-16's strength 2.59 when your El Niño reading never goes above 2.29?" Answer: the 2.29 is a 6-month average used to label quarters. Strength uses the highest 3-month season, which is how NOAA reports events and how the 2026-27 scenarios are written. Mixing the two scales would make next year look stronger than any past event.
