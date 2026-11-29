@@ -85,7 +85,7 @@ All outputs go to `data/processed/`.
   - Done when: the RMSE comparison table is printed with the winner named, every kept series has an expected value for every year, and expected >= 0.
 - [ ] **3.2 Build Layer 1** | J | `R/13_layer1.R` -> `data/processed/layer1.csv`
   - Joins clean PSA, expected harvest, ONI, rainfall and poverty. Adds `anomaly_t`, `anomaly_pct` and `z_score` (z = anomaly ÷ SD of the series' neutral anomalies, flag at z <= -2, D31).
-  - Columns: `province, region, year, quarter, ecosystem, production_t, area_ha, yield_t_ha, expected_t, anomaly_t, anomaly_pct, z_score, oni_lag, enso_phase, event_id, rain_mm, rain_anom_pct, poverty_pct`. `event_id` is filled in task 4.1.
+  - Columns: `province, region, year, quarter, ecosystem, production_t, area_ha, yield_t_ha, expected_t, anomaly_t, anomaly_pct, z_score, oni_lag, enso_phase, event_id, rain_mm, rain_anom_pct, wet_shock, poverty_pct`. `event_id` is filled in task 4.1. `wet_shock` is TRUE when rainfall z >= 2 for that province and quarter (D46).
   - Done when: rows = kept series x 156 quarters, 0 duplicate keys, NA counts per column printed, and the mean `anomaly_pct` in neutral quarters is close to 0 (printed). That last check shows the expected harvest is unbiased.
 
 ## Phase 4. Layer 2: province x ecosystem x El Niño event
@@ -107,7 +107,7 @@ All outputs go to `data/processed/`.
   - Done when: the flag counts table is printed and the map meets the figure rules.
 - [ ] **5.3 H1 paired t-test** | T | `R/18_t_test_h1.R` -> `output/figures/5.2*`
   - Per province: mean `anomaly_pct` in El Niño quarters vs neutral quarters, ecosystems combined, La Niña excluded (D06, D30).
-  - Done when: t, df, p, mean difference and 95% CI are printed, and the p-value is explained in one plain sentence in `MODEL.md`.
+  - Done when: t, df, p, mean difference and 95% CI are printed, and the p-value is explained in one plain sentence in `MODEL.md`. The test is rerun without `wet_shock` quarters and both results are printed side by side (D46).
 - [ ] **5.4 H2 paired t-test** | T | `R/19_t_test_h2.R` -> `output/figures/5.2*`
   - Within each province: rainfed vs irrigated event loss. Only provinces with both series (D30).
   - Done when: t, df, p, mean difference, 95% CI and the number of provinces used are printed.
@@ -121,7 +121,7 @@ Train on events before 2023. Test on 2023-24 (D10, D34).
 
 - [ ] **6.1 Baseline and regression** | J | `R/21_regression.R` -> `output/figures/5.3*`, `data/processed/model_lm.rds`
   - Null baseline: each province-ecosystem's own mean past loss. Model: `lm(loss_pct ~ oni_peak * ecosystem + irrigated_share)` (D32).
-  - Done when: RMSE and MAE on 2023-24 are printed for both the baseline and the regression, the H3 (`oni_peak`) and H4 (`oni_peak:ecosystem`) coefficients are printed with p-values, and a predicted vs actual figure exists. If the regression does not beat the baseline, `MODEL.md` says so.
+  - Done when: RMSE and MAE on 2023-24 are printed for both the baseline and the regression, the H3 (`oni_peak`) and H4 (`oni_peak:ecosystem`) coefficients are printed with p-values, and a predicted vs actual figure exists. If the regression does not beat the baseline, `MODEL.md` says so. Event losses are also printed without `wet_shock` quarters (D46).
 - [ ] **6.2 Decision tree** | J | `R/22_tree.R` -> `output/figures/5.4*`, `data/processed/model_tree.rds`
   - `rpart`, depth <= 3, same inputs as 6.1. Rare high-risk cases get extra weight if they are under 15% of rows (D33).
   - Done when: the confusion matrix and recall on 2023-24 are printed, the tree is drawn with `rpart.plot`, and its rules are written in plain words in `MODEL.md`.
@@ -140,7 +140,7 @@ Train on events before 2023. Test on 2023-24 (D10, D34).
 - [ ] **7.1 Scenario forecast** | J | `R/26_scenarios.R` -> `data/processed/scenarios.csv`
   - Before running, check NOAA's current forecast peak and record it in the doc entry. Scenarios: ONI 2.4 ("like 1997-98"), 2.6 ("like 2015-16"), 3.0 ("beyond any past event", labeled as extrapolation) (D35).
   - Window: 2027 Q1-Q2. Expected = mean of the last 5 neutral years per province x quarter x ecosystem. `tonnes_at_risk` = predicted % loss x expected. `people_fed` = tonnes x 0.65 ÷ per-capita consumption (D36, D16).
-  - Done when: one row per province x ecosystem x scenario, national tonnes at risk per scenario are printed in both palay and milled rice, and the model's average error from 6.1 is printed as the uncertainty.
+  - Done when: one row per province x ecosystem x scenario, national tonnes at risk per scenario are printed in both palay and milled rice, and the model's average error from 6.1 is printed as the uncertainty. People fed is printed at 109.874 kg (eaten) and 128.43 kg (available) per person (D47).
 - [ ] **7.2 Priority lists** | T | `R/27_priority.R` -> `data/processed/priority_lists.csv`
   - Main: z(tonnes at risk) + z(% loss) + z(poverty), equal weights. Alternates: by tonnes at risk, by % loss, by tonnes at risk x poverty. Robust list: provinces in 3 or more of the 4 lists. Every list is built for every scenario (D37).
   - Done when: all lists are printed for the 2.6 scenario, the robust list is printed, and each list has exactly 10 provinces per scenario (`stopifnot`).
@@ -180,3 +180,4 @@ Built after the must-ship list. R does all analysis. The site only displays file
 - Section 5.6 describes a website, not a Shiny app (D39).
 - Section 3 should add David et al. (2007, province drought vulnerability) and the Stanford Luzon ENSO-rice study (authors to verify). Section 1 can cite PAGASA's drought outlook and DA's priority areas as existing tools that do not rank provinces by rice loss.
 - Extras are Future Work (D21).
+- Section 6 limitations: typhoons are not in the data. The defense is the drought fingerprint (dry-season timing, rain deficit, rainfed worse than irrigated, bigger loss with stronger events) plus the wet-shock check (D46). PSA advises against ranking provinces by poverty point estimates, so the priority score states this and leans on the robust list (D45).
