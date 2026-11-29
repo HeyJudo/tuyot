@@ -51,7 +51,7 @@ All outputs go to `data/raw/`. Never edited by hand.
 - [x] **1.4 Province boundaries** | J | `R/04_extract_boundaries.R` -> `data/raw/boundaries/`
   - faeldon/philippines-json-maps `latest/geojson/regions/lowres/provdists-region-*.json`, all 18 region files (D27, D40).
   - Done when: 18 files saved, combined feature count printed, every feature has a PSGC code.
-- [ ] **1.5 PSA poverty 2023** | J | `R/05_extract_poverty.R` -> `data/raw/poverty_2023.csv`
+- [x] **1.5 PSA poverty 2023** | J | `R/05_extract_poverty.R` -> `data/raw/poverty_2023.csv`
   - OpenSTAT `1F/FY` Table 2 (incidence among population) and Table 6 (magnitude of poor population), 2023 (D28).
   - Done when: every province has incidence and magnitude, incidence between 0 and 100.
 - [ ] **1.6 PSA per-capita rice consumption** | J | `R/06_extract_consumption.R` -> `data/raw/rice_consumption.csv`

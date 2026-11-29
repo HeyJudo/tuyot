@@ -50,3 +50,15 @@ Data steps, one entry per `ROADMAP.md` task. Feeds paper Section 2.
 - Reliability: national sums match PSA's published annual palay totals: 19.76M t (2022), 20.06M t (2023), 19.09M t (2024), area 4.82M ha (2023). Provinces sum exactly to the national total for 1987-2022. For 2023-2025 they fall 0.23-0.32% short, all in BARMM. PSA's table note explains why: the Eight Cluster Areas (63 barangays from Cotabato) are in BARMM's total but in no province row (D42 d). 2025 values are preliminary.
 - In plain words: we pulled every province's quarterly rice harvest straight from PSA, split into irrigated and rainfed farms, and changed nothing. Our national totals match the numbers PSA publishes. PSA reshuffled some provinces over the years (Negros, BARMM, new provinces), and we wrote down how to stitch each one back together in the cleaning step.
 - Panel question: "How do you know the PSA data is right?" Answer: our national sum matches PSA's published total every year we checked (20.06M t in 2023, 19.09M t in 2024). The provinces add up exactly to the national total, except one BARMM gap that PSA itself documents and that we put back.
+
+### 1.5 PSA poverty 2023
+- Script: `R/05_extract_poverty.R`
+- Input -> output: PSA OpenSTAT `1F/FY` Table 2 `0031F3DF020` (poverty incidence among population, %) and Table 6 `0111F3DF060` (magnitude of poor population, thousands), PSA update of 2026-08-03 -> `data/raw/poverty_2023.csv` (8.6 KB)
+- What it does: pulls both 2023 values for every geolocation and joins the two tables on `geo_code`. Values and PSA footnote markers are kept as returned.
+- Decisions: D28 (Table 2 and Table 6, 2023). D08 (poverty feeds only the priority score). The plain tables are used, not the "a" versions, because their provinces include their cities.
+- Rows: 108 (Table 2) and 108 (Table 6) -> 108 joined. 1 national, 18 regions, 89 areas (80 provinces, 4 NCR districts, Isabela City, Cotabato City, Maguindanao plus del Norte and del Sur). Labels agree across tables: 108 of 108. Missing: 0 in every key column. Non-numeric values: 0.
+- Checks: `stopifnot` on 108 unique rows, matching labels, every area has both values, incidence between 0 and 100, magnitude > 0.
+- Values: incidence 0.5% (Ilocos Norte) to 47.6% (Zamboanga del Norte). National 15.5%, 17.54M poor. This matches PSA's 2023 full-year press release (15.5%, 17.54M).
+- Notes for 2.1 and 2.5: total population = poor ÷ incidence, needed for D28's merged parents. Isabela City goes to Basilan and Cotabato City to the Maguindanao parent. Use the Maguindanao parent row or its two children, never both, so nothing is double counted. These are survey estimates, so small provinces carry sampling error.
+- In plain words: for each province, PSA tells us what share of people are poor and how many poor people there are. We use it only to decide who should get help first, not to predict rice loss. Our national number matches PSA's official 15.5%.
+- Panel question: "Why 2023 poverty for a 2026-27 forecast?" Answer: 2023 is PSA's latest full-year provincial estimate. Poverty changes slowly and only ranks vulnerability (D08), so the latest year is the right one.
