@@ -98,6 +98,8 @@ All outputs go to `data/processed/`.
   - Done when: 0 duplicate keys, a `stopifnot` proves `irrigated_share` uses only years before each event, the high-risk share (%) is printed, and the national loss per event is printed split into area harvested and yield (Roberts et al. 2009 found area was the main channel).
 ## Phase 5. Statistical tests (Chapter 4: z-scores, t-test)
 
+Start here: `docs/handoff-phase5.md` (context, data, setup and steps for T).
+
 - [ ] **5.1 EDA figures** | T | `R/16_eda.R` -> `output/figures/5.1*`
   - National rice output 1987-2025 with El Niño shaded. Harvest before, during and after events. Irrigated vs rainfed.
   - Done when: at least 3 figures meet the figure rules above.
