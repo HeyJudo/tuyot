@@ -83,7 +83,7 @@ All outputs go to `data/processed/`.
 - [x] **3.1 Expected harvest** | J | `R/12_expected_harvest.R` -> `data/processed/expected.csv`
   - One fit per province x quarter x ecosystem, on neutral quarters only. Loess and a linear trend are scored by leave-one-year-out RMSE on neutral years, and the lower one is kept (D24).
   - Done when: the RMSE comparison table is printed with the winner named, every kept series has an expected value for every year, and expected >= 0.
-- [ ] **3.2 Build Layer 1** | J | `R/13_layer1.R` -> `data/processed/layer1.csv`
+- [x] **3.2 Build Layer 1** | J | `R/13_layer1.R` -> `data/processed/layer1.csv`
   - Joins clean PSA, expected harvest, ONI, rainfall and poverty. Adds `anomaly_t`, `anomaly_pct` and `z_score` (z = anomaly ÷ SD of the series' neutral anomalies, flag at z <= -2, D31).
   - Columns: `province, region, year, quarter, ecosystem, production_t, area_ha, yield_t_ha, expected_t, anomaly_t, anomaly_pct, z_score, oni_lag, enso_phase, event_id, rain_mm, rain_anom_pct, wet_shock, poverty_pct`. `event_id` is filled in task 4.1. `wet_shock` is TRUE when rainfall z >= 2 for that province and quarter (D46).
   - Done when: rows = kept province x quarter x ecosystem series x 39 years (D52), 0 duplicate keys, NA counts per column printed, and the mean `anomaly_pct` in neutral quarters is close to 0 (printed). That last check shows the expected harvest is unbiased.
