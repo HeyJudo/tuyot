@@ -65,7 +65,7 @@ All outputs go to `data/processed/`.
 - [x] **2.1 Province crosswalk** | J | `R/07_crosswalk.R` -> `data/processed/province_crosswalk.csv`
   - Maps every PSA name, boundary PSGC code and poverty name to its 1987 parent province (D12).
   - Done when: every PSA province maps to exactly one parent, 0 unmatched names in any source, and every province in the D12 split list maps to its parent. Unmatched names print if any exist.
-- [ ] **2.2 Clean PSA** | J | `R/08_clean_psa.R` -> `data/processed/psa_clean.csv`, `data/processed/dropped_series.csv`
+- [x] **2.2 Clean PSA** | J | `R/08_clean_psa.R` -> `data/processed/psa_clean.csv`, `data/processed/dropped_series.csv`
   - Long format. `..` becomes NA (no imputation). Splits are summed into parents. Regions, the national total and NCR are dropped. The small-series filter is applied (D23).
   - Done when: 0 duplicate province-year-quarter-ecosystem keys, 0 negative values, `yield_t_ha = production_t / area_ha` where area > 0, and the dropped series are printed with their median quarterly tonnes.
 - [x] **2.3 Quarterly ONI** | J | `R/09_oni_quarterly.R` -> `data/processed/oni_quarterly.csv`
@@ -86,7 +86,7 @@ All outputs go to `data/processed/`.
 - [ ] **3.2 Build Layer 1** | J | `R/13_layer1.R` -> `data/processed/layer1.csv`
   - Joins clean PSA, expected harvest, ONI, rainfall and poverty. Adds `anomaly_t`, `anomaly_pct` and `z_score` (z = anomaly ÷ SD of the series' neutral anomalies, flag at z <= -2, D31).
   - Columns: `province, region, year, quarter, ecosystem, production_t, area_ha, yield_t_ha, expected_t, anomaly_t, anomaly_pct, z_score, oni_lag, enso_phase, event_id, rain_mm, rain_anom_pct, wet_shock, poverty_pct`. `event_id` is filled in task 4.1. `wet_shock` is TRUE when rainfall z >= 2 for that province and quarter (D46).
-  - Done when: rows = kept series x 156 quarters, 0 duplicate keys, NA counts per column printed, and the mean `anomaly_pct` in neutral quarters is close to 0 (printed). That last check shows the expected harvest is unbiased.
+  - Done when: rows = kept province x quarter x ecosystem series x 39 years (D52), 0 duplicate keys, NA counts per column printed, and the mean `anomaly_pct` in neutral quarters is close to 0 (printed). That last check shows the expected harvest is unbiased.
 
 ## Phase 4. Layer 2: province x ecosystem x El Niño event
 

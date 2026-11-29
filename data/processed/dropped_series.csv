@@ -1,0 +1,105 @@
+province,quarter,ecosystem,median_quarterly_t,pct_na_quarters,reason
+Abra,1,rainfed,0,0,Median production < 500 t
+Abra,2,rainfed,0,0,Median production < 500 t
+Abra,3,rainfed,84,0,Median production < 500 t
+Antique,2,rainfed,365.26,0,Median production < 500 t
+Basilan,1,irrigated,450,0,Median production < 500 t
+Basilan,2,irrigated,316,0,Median production < 500 t
+Basilan,3,irrigated,345,0,Median production < 500 t
+Basilan,4,irrigated,480,0,Median production < 500 t
+Basilan,1,rainfed,200,0,Median production < 500 t
+Basilan,2,rainfed,108,0,Median production < 500 t
+Basilan,3,rainfed,310,0,Median production < 500 t
+Basilan,4,rainfed,439,0,Median production < 500 t
+Bataan,1,rainfed,0,0,Median production < 500 t
+Bataan,2,rainfed,0,0,Median production < 500 t
+Bataan,3,rainfed,0,0,Median production < 500 t
+Batanes,1,irrigated,0,0,Median production < 500 t
+Batanes,2,irrigated,0,0,Median production < 500 t
+Batanes,3,irrigated,0,0,Median production < 500 t
+Batanes,4,irrigated,0,0,Median production < 500 t
+Batanes,1,rainfed,0,0,Median production < 500 t
+Batanes,2,rainfed,0,0,Median production < 500 t
+Batanes,3,rainfed,0,0,Median production < 500 t
+Batanes,4,rainfed,0,0,Median production < 500 t
+Batangas,2,rainfed,0,0,Median production < 500 t
+Benguet,1,rainfed,0,0,Median production < 500 t
+Benguet,2,rainfed,0,0,Median production < 500 t
+Benguet,3,rainfed,0,0,Median production < 500 t
+Bulacan,1,rainfed,150,0,Median production < 500 t
+Bulacan,2,rainfed,0,0,Median production < 500 t
+Camiguin,1,irrigated,259.3,0,Median production < 500 t
+Camiguin,3,irrigated,295,0,Median production < 500 t
+Camiguin,1,rainfed,0,0,Median production < 500 t
+Camiguin,2,rainfed,0,0,Median production < 500 t
+Camiguin,3,rainfed,0,0,Median production < 500 t
+Camiguin,4,rainfed,0,0,Median production < 500 t
+Cavite,1,rainfed,0,0,Median production < 500 t
+Cavite,2,rainfed,0,0,Median production < 500 t
+Cebu,1,rainfed,205,0,Median production < 500 t
+Cebu,2,rainfed,118,0,Median production < 500 t
+Cebu,3,rainfed,150,0,Median production < 500 t
+Cebu,4,rainfed,408,0,Median production < 500 t
+Ifugao,1,rainfed,0,0,Median production < 500 t
+Ifugao,2,rainfed,0,0,Median production < 500 t
+Ilocos Norte,2,rainfed,0,0,Median production < 500 t
+Ilocos Sur,1,rainfed,0,0,Median production < 500 t
+Ilocos Sur,2,rainfed,0,0,Median production < 500 t
+La Union,1,rainfed,0,0,Median production < 500 t
+La Union,2,rainfed,0,0,Median production < 500 t
+Laguna,2,rainfed,329,0,Median production < 500 t
+Laguna,3,rainfed,102,0,Median production < 500 t
+Marinduque,2,rainfed,419,0,Median production < 500 t
+Misamis Occidental,1,rainfed,429,0,Median production < 500 t
+Misamis Occidental,2,rainfed,176,0,Median production < 500 t
+Misamis Occidental,3,rainfed,382,0,Median production < 500 t
+Misamis Oriental,1,rainfed,136,0,Median production < 500 t
+Misamis Oriental,2,rainfed,100,0,Median production < 500 t
+Misamis Oriental,3,rainfed,345.4,0,Median production < 500 t
+Misamis Oriental,4,rainfed,395.42,0,Median production < 500 t
+Mountain Province,1,rainfed,0,0,Median production < 500 t
+Mountain Province,2,rainfed,0,0,Median production < 500 t
+Mountain Province,3,rainfed,0,0,Median production < 500 t
+Negros Oriental,2,rainfed,185,0,Median production < 500 t
+Nueva Ecija,1,rainfed,0,0,Median production < 500 t
+Nueva Ecija,2,rainfed,0,0,Median production < 500 t
+Nueva Ecija,3,rainfed,60,0,Median production < 500 t
+Nueva Vizcaya,2,rainfed,161,0,Median production < 500 t
+Nueva Vizcaya,3,rainfed,171.5,0,Median production < 500 t
+Occidental Mindoro,1,rainfed,0,0,Median production < 500 t
+Occidental Mindoro,2,rainfed,0,0,Median production < 500 t
+Pampanga,1,rainfed,0,0,Median production < 500 t
+Pampanga,2,rainfed,0,0,Median production < 500 t
+Pampanga,3,rainfed,0,0,Median production < 500 t
+Pangasinan,2,rainfed,0,0,Median production < 500 t
+Quirino,3,rainfed,0,0,Median production < 500 t
+Rizal,1,rainfed,168,0,Median production < 500 t
+Rizal,2,rainfed,0,0,Median production < 500 t
+Rizal,3,rainfed,44,0,Median production < 500 t
+Romblon,2,rainfed,0,0,Median production < 500 t
+Siquijor,2,irrigated,286,0,Median production < 500 t
+Siquijor,3,irrigated,258,0,Median production < 500 t
+Siquijor,1,rainfed,55,0,Median production < 500 t
+Siquijor,2,rainfed,30,0,Median production < 500 t
+Siquijor,3,rainfed,0,0,Median production < 500 t
+Siquijor,4,rainfed,58,0,Median production < 500 t
+Southern Leyte,3,rainfed,377,0,Median production < 500 t
+Sulu,1,irrigated,0,0,Median production < 500 t
+Sulu,2,irrigated,0,0,Median production < 500 t
+Sulu,3,irrigated,0,0,Median production < 500 t
+Sulu,4,irrigated,0,0,Median production < 500 t
+Sulu,1,rainfed,0,0,Median production < 500 t
+Sulu,2,rainfed,0,0,Median production < 500 t
+Sulu,4,rainfed,0,0,Median production < 500 t
+Tarlac,1,rainfed,346,0,Median production < 500 t
+Tarlac,2,rainfed,0,0,Median production < 500 t
+Tawi-tawi,1,irrigated,0,0,Median production < 500 t
+Tawi-tawi,2,irrigated,0,0,Median production < 500 t
+Tawi-tawi,3,irrigated,0,0,Median production < 500 t
+Tawi-tawi,4,irrigated,0,0,Median production < 500 t
+Tawi-tawi,1,rainfed,0,0,Median production < 500 t
+Tawi-tawi,2,rainfed,0,0,Median production < 500 t
+Tawi-tawi,4,rainfed,103.73,0,Median production < 500 t
+Zambales,1,rainfed,0,0,Median production < 500 t
+Zambales,2,rainfed,0,0,Median production < 500 t
+Zambales,3,rainfed,230,0,Median production < 500 t
