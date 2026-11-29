@@ -120,7 +120,7 @@ Start here: `docs/handoff-phase5.md` (context, data, setup and steps for T).
 
 Train on events before 2023. Test on 2023-24 (D10, D34).
 
-- [ ] **6.1 Baseline and regression** | J | `R/21_regression.R` -> `output/figures/5.3*`, `data/processed/model_lm.rds`
+- [x] **6.1 Baseline and regression** | J | `R/21_regression.R` -> `output/figures/5.3*`, `data/processed/model_lm.rds`
   - Null baseline: each province-ecosystem's own mean past loss. Model: `lm(loss_pct ~ oni_peak * ecosystem + irrigated_share)` (D32).
   - Done when: RMSE and MAE on 2023-24 are printed for both the baseline and the regression, the H3 (`oni_peak`) and H4 (`oni_peak:ecosystem`) coefficients are printed with p-values, and a predicted vs actual figure exists. If the regression does not beat the baseline, `MODEL.md` says so. Event losses are also printed without `wet_shock` quarters (D46).
 - [ ] **6.2 Decision tree** | J | `R/22_tree.R` -> `output/figures/5.4*`, `data/processed/model_tree.rds`

@@ -1,5 +1,5 @@
 # 0.1 Install and load every package the pipeline uses.
-pkgs <- c("tidyverse", "sf", "terra", "rpart", "rpart.plot", "lme4",
+pkgs <- c("tidyverse", "sf", "terra", "rpart", "rpart.plot", "lme4", "lmerTest",
           "httr", "jsonlite", "readxl")
 
 missing <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
