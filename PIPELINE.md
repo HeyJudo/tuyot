@@ -26,3 +26,15 @@ Data steps, one entry per `ROADMAP.md` task. Feeds paper Section 2.
 - Warning: "package 'sf' was built under R version 4.6.2". Harmless patch difference (see 0.1).
 - In plain words: we downloaded the outlines of every Philippine province, each tagged with its official PSA code. The code lets us match shapes to PSA data without relying on spelling. Two old provinces (Kalinga-Apayao, Maguindanao) are rebuilt later by joining their current parts.
 - Panel question: "Why 88 shapes when PSA lists 82 provinces?" Answer: the extra 6 are 4 Metro Manila districts, Isabela City and the BARMM Special Geographic Area. None of them is a province.
+
+### 1.2 NOAA ONI
+- Script: `R/02_extract_oni.R`
+- Input -> output: NOAA CPC `oni.ascii.txt` -> `data/raw/oni.ascii.txt` (23,050 bytes, Last-Modified 2026-11-03)
+- What it does: saves the file unchanged, parses it, and checks season coverage, duplicates and the peaks quoted in D35.
+- Decisions: D25 (source and thresholds). D41 (all values are conventional ERSSTv6 ONI, not NOAA's new RONI).
+- Rows: 921 seasons parsed (1950 to ASO 2026). 1987-2025 filter: 921 -> 468 (39 years x 12 seasons). Missing: SEAS 0, YR 0, TOTAL 0, ANOM 0.
+- Checks: `stopifnot` on column names, no NA, no duplicate season keys, and the 1987-2025 seasons equal the full expected sequence (no gaps).
+- Spot checks: OND 2015 = 2.45 (matches roadmap). Peaks: NDJ 1997 = 2.37, NDJ 2015 = 2.59 (match D35). Latest: ASO 2026 = 2.46.
+- Reliability: NOAA Climate Prediction Center, the official ONI source. Values get revised when NOAA updates its sea-temperature dataset (ERSSTv5 had NDJ 2015 at 2.8, ERSSTv6 has 2.59), and the last 2 months can still change. CPC switched official monitoring to RONI in Feb 2026 (ASO 2026 RONI = 2.0).
+- In plain words: ONI is NOAA's thermometer for El Niño. It is how much warmer than normal one patch of the Pacific was over 3 months. We saved NOAA's file and checked that every season from 1987 to 2025 is there exactly once, and that the record peaks match what we quote.
+- Panel question: "NOAA now reports RONI. Why use ONI?" Answer: our whole history and our scenarios use one index, conventional ONI. RONI runs about 0.4 lower right now, so mixing the two would make 2026 look weaker than past events. When we cite NOAA's forecast, we say which index it is in.
