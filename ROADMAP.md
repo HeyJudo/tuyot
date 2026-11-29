@@ -71,7 +71,7 @@ All outputs go to `data/processed/`.
 - [x] **2.3 Quarterly ONI** | J | `R/09_oni_quarterly.R` -> `data/processed/oni_quarterly.csv`
   - `oni_lag` = mean of the 6 monthly ONI values from the 2 previous quarters. Phase is El Niño at >= 0.5, La Niña at <= -0.5, neutral otherwise (D25).
   - Done when: one row per year-quarter 1987-2025, counts per phase printed, and the spot check passes: 2024 Q1 `oni_lag` is about 1.56 (`stopifnot` within 0.01).
-- [ ] **2.4 Province rainfall** | J | `R/10_rain_province.R` -> `data/processed/rain_quarterly.csv`, `data/processed/boundaries_1987.geojson`
+- [x] **2.4 Province rainfall** | J | `R/10_rain_province.R` -> `data/processed/rain_quarterly.csv`, `data/processed/boundaries_1987.geojson`
   - Boundaries are dissolved to 1987 parents. Monthly province mean by area overlap with `terra::extract(exact = TRUE)`. Quarterly totals and % anomaly vs the 1991-2020 mean for the same province and quarter (D26).
   - Done when: every parent province has every quarter from 1987 Q1 to 2024 Q4, rainfall >= 0, and 2025 is NA and says why. The dissolved file has one feature per parent.
 - [ ] **2.5 Poverty to parents** | J | `R/11_poverty_parent.R` -> `data/processed/poverty_parent.csv`
