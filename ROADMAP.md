@@ -40,7 +40,7 @@ Everything else (5.5, 6.4, 6.5, 7.4, 8.4, Phase 9) may slip to Tuesday, Dec 1. I
 
 All outputs go to `data/raw/`. Never edited by hand.
 
-- [ ] **1.1 PSA palay production and area** | J | `R/01_extract_psa.R` -> `data/raw/psa_production.csv`, `data/raw/psa_area.csv`
+- [x] **1.1 PSA palay production and area** | J | `R/01_extract_psa.R` -> `data/raw/psa_production.csv`, `data/raw/psa_area.csv`
   - OpenSTAT API tables `0012E4EVCP0` (production) and `0022E4EAHC0` (area), irrigated and rainfed palay, all geolocations, quarters 1-4, 1987-2025 (D20).
   - Done when: both files have 39 years x 4 quarters x 2 ecosystems for every geolocation. Counts per year printed. 0 duplicate geolocation-year-quarter-ecosystem keys.
 - [x] **1.2 NOAA ONI** | J | `R/02_extract_oni.R` -> `data/raw/oni.ascii.txt`
