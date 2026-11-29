@@ -48,9 +48,9 @@ All outputs go to `data/raw/`. Never edited by hand.
 - [ ] **1.3 CHIRPS monthly rainfall** | J | `R/03_extract_chirps.R` -> `data/raw/chirps_ph_monthly.nc`
   - ERDDAP `chirps20GlobalMonthlyP05`, Philippines box (lon 116-127, lat 4-21.5), Jan 1987 to Feb 2025 (D26).
   - Done when: 458 monthly layers, the box matches, all values >= 0 or NA, file size printed.
-- [ ] **1.4 Province boundaries** | J | `R/04_extract_boundaries.R` -> `data/raw/boundaries/`
-  - faeldon/philippines-json-maps `latest/geojson/regions/lowres/provdists-region-*.json`, all 17 region files (D27).
-  - Done when: 17 files saved, combined feature count printed, every feature has a PSGC code.
+- [x] **1.4 Province boundaries** | J | `R/04_extract_boundaries.R` -> `data/raw/boundaries/`
+  - faeldon/philippines-json-maps `latest/geojson/regions/lowres/provdists-region-*.json`, all 18 region files (D27, D40).
+  - Done when: 18 files saved, combined feature count printed, every feature has a PSGC code.
 - [ ] **1.5 PSA poverty 2023** | J | `R/05_extract_poverty.R` -> `data/raw/poverty_2023.csv`
   - OpenSTAT `1F/FY` Table 2 (incidence among population) and Table 6 (magnitude of poor population), 2023 (D28).
   - Done when: every province has incidence and magnitude, incidence between 0 and 100.

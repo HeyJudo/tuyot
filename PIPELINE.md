@@ -13,3 +13,16 @@ Data steps, one entry per `ROADMAP.md` task. Feeds paper Section 2.
 - Check: `stopifnot(all(pkgs %in% .packages()))` fails if any package did not load.
 - In plain words: before any analysis, one script makes sure every R tool we use is installed and loads. Anyone can rerun the project on a fresh computer by running it first. It prints the versions so the results can be reproduced with the same tools.
 - Panel question: "How would someone else reproduce your results?" Answer: install R 4.6, run `R/run_all.R`. Script 00 installs the exact packages and prints their versions, then every later script runs in order.
+
+### 1.4 Province boundaries
+- Script: `R/04_extract_boundaries.R`
+- Input -> output: faeldon/philippines-json-maps, low-res province GeoJSON, PSGC 3Q 2026 -> `data/raw/boundaries/` (18 files, 622,337 bytes)
+- What it does: lists the folder through the GitHub API at a pinned commit, downloads each region file unchanged and checks its size against the listing, then checks codes, CRS and names.
+- Decisions: D27 (PSGC-coded shapes). D40 (18 regions, not 17, because Negros Island Region was re-created in 2024). D12 parents are rebuilt later in task 2.4.
+- Rows: 18 files -> 88 features. 82 provinces (`geo_level = Prov`), 4 NCR districts, 2 with no level (City of Isabela, BARMM Special Geographic Area). CRS WGS 84 (EPSG:4326). Missing: `adm1_psgc` 0, `adm2_psgc` 0, `adm2_en` 0, `geo_level` 2.
+- Checks: `stopifnot` on 18 files, every feature has a unique `adm2_psgc` code, all files in EPSG:4326, exactly 82 provinces.
+- D12 names: all 10 split provinces and 7 of 9 parents present. Kalinga-Apayao and Maguindanao are absent by design. They no longer exist and are rebuilt by dissolving their parts.
+- Reliability: community-made by faeldon from NAMRIA and PSA shapes. Release v1.1.1 (commit of 2026-11-07). Province count matches PSA's official 82 for 30 Sep 2026 (psa.gov.ph/classification/psgc/summary). Low-res coastlines are simplified, which matters a little for rainfall in small island provinces.
+- Warning: "package 'sf' was built under R version 4.6.2". Harmless patch difference (see 0.1).
+- In plain words: we downloaded the outlines of every Philippine province, each tagged with its official PSA code. The code lets us match shapes to PSA data without relying on spelling. Two old provinces (Kalinga-Apayao, Maguindanao) are rebuilt later by joining their current parts.
+- Panel question: "Why 88 shapes when PSA lists 82 provinces?" Answer: the extra 6 are 4 Metro Manila districts, Isabela City and the BARMM Special Geographic Area. None of them is a province.
