@@ -93,3 +93,45 @@ This file explains every statistics and model step, one entry per task in `ROADM
   I reran the script. The scores did not change, and I confirmed the 2023-24 irrigated/rainfed flip from the test counts.
 - In plain words: the tree tried to sort province-events into "high risk" (lost 10% or more) and "low risk". Tested event by event, the only rule worth keeping was "rainfed farms are high risk". In 2023-24 that rule backfired, because irrigated farms happened to lose more that year. So the tree did worse than simply assuming each province will repeat its own past. Like the regression in 6.1, it shows that which province crosses the line in a given El Niño cannot be predicted from our inputs.
 - Panel question: "Your tree has 1 split. Isn't that too simple?" Answer: we grew it to 3 levels and let leave-one-event-out validation decide. Every deeper split made predictions on unseen events worse, so they were cut. A small tree that is honest about what the data supports beats a big one that memorizes past events.
+
+### 6.3 Top-10 hit rate
+- Script: `R/23_top10_hit.R`
+- Input -> output: `data/processed/layer2.csv`, `data/processed/model_lm.rds`, `data/processed/layer1.csv` (sensitivity run) -> printed results only
+- What it does: ranks provinces by predicted tonnes lost in 2023-24 (predicted loss % x expected harvest, irrigated + rainfed summed, palay, Q1-Q2) and counts how many of the predicted top 10 are in the actual top 10.
+- Decisions: D34 (top-10 hit rate on 2023-24), D64 (new: size-only reference, province level, pre-2023 sensitivity run). No new package.
+- Rows: Layer 2 1,376 -> 1,267 with `irrigated_share` -> test 117 rows -> 68 provinces (49 with both farm types, 19 irrigated only). 0 missing in key columns. 5 of 73 parent provinces have no 2023-24 Q1-Q2 row (Basilan and Batanes dropped by D52, Sulu and Tawi-Tawi harvest Q3 only, Siquijor under the D61 a floor).
+- Actual top 10 by tonnes lost (palay): Leyte -67,957 t (-23.1%), Occidental Mindoro -58,740 (-42.9%), Cagayan -56,941 (-9.1%), Oriental Mindoro -48,319 (-22.6%), Camarines Sur -39,952 (-11.6%), Nueva Ecija -39,062 (-3.6%), Pampanga -37,406 (-15.1%), Masbate -37,219 (-35.1%), Kalinga-Apayao -34,434 (-29.5%), Pangasinan -34,393 (-9.0%). They hold 52.4% of the gross loss. 55 provinces lost (gross -867,463 t), 13 gained (+96,669 t, led by Maguindanao +46,432 t), net -770,794 t.
+- Results:
+
+  | Ranking | Hits (of 10) | Spearman r (68 provinces) | Actual tonnes lost in its top 10 |
+  |---|---|---|---|
+  | Regression (`lm`) | 5 | 0.512 | 29.7% of gross |
+  | Baseline: own past | 3 | 0.463 | 22.6% |
+  | Size only (expected harvest) | 5 | 0.560 | 29.7% |
+  | Chance | 1.5 | - | - |
+
+  - Regression top 10: Nueva Ecija, Isabela, Cagayan, Iloilo, Camarines Sur, Maguindanao, Leyte, Pangasinan, Zamboanga del Sur, Tarlac. Hits: Nueva Ecija, Cagayan, Camarines Sur, Leyte, Pangasinan. Its worst misses are Isabela (actual rank 47) and Maguindanao (68, a gain).
+  - The regression and the size-only guess pick the same 10 provinces (10 of 10, rank r 0.988 between them). Expected harvest spans 1,159x across provinces (947 t to 1,097,696 t), while the regression's predicted % loss spans only -9.2% to -20.8%. So the regression's 5 hits come from province size, not from its loss model.
+  - Ranked by % loss instead of tonnes, the regression hits 1 of 10 (rank r -0.273). It cannot tell which provinces lose the biggest share.
+  - The baseline is hurt by single-event noise. Its own past predicted gains for 9 provinces, including the actual #1 Leyte and #5 Camarines Sur.
+- Sensitivity (D64): the 2023-24 expected harvest was fit on neutral years up to 2025, so it saw a year after the event. With the 7.1 pre-event rule (mean of the last 5 neutral years before 2023, all 225 series-quarters covered), the hits are regression 5, baseline 2, size only 6 of 10 (rank r 0.515 / 0.464 / 0.558). The verdict holds.
+- Note for 7.2: any tonnes-at-risk list, even one built from the 6.5 typical loss, will be mostly a biggest-producers list. It would miss medium provinces with severe % drops, as in 2023-24: Occidental Mindoro -42.9%, Masbate -35.1%, Kalinga-Apayao -29.5%. This is why 7.2 does not rank by tonnes alone and uses the composite score, the robust 4-list overlap and the quadrant chart (D14, D37).
+- Checks: `stopifnot` on:
+  - the saved model's formula and its coefficients matching a refit on the training events;
+  - `loss_t = actual - expected` on every row;
+  - unique province x farm type keys and a one-to-one baseline join;
+  - no missing predictions, and a negative national training loss;
+  - one region per province;
+  - no tie at the rank 10/11 cutoff for any ranking, and every actual top-10 province having a real loss;
+  - the size-only top 10 equaling the top 10 by expected harvest;
+  - full coverage of the pre-2023 expectation.
+- Review (Antigravity Gemini 4 Neon): confirmed no leakage in the model, baseline or national %. It found:
+  - Three checks were true by construction. They were replaced with the list above.
+  - The 2025 neutral years inside the 2024 expectation. The sensitivity run was added.
+  - The script did not print the proof that the regression's hits come from size. Added: same 10 provinces, rank r 0.988, and the % loss ranking.
+  - The "52.4% of tonnes lost" line mixed gross and net. It now prints both.
+  - The farm-type coverage was not shown. Added.
+
+  I reran the script and got the reviewer's numbers, including the sensitivity run.
+- In plain words: we asked the regression to name the 10 provinces that would lose the most tonnes of rice in 2023-24. It got 5 right, which sounds good against 1.5 by chance. But simply listing the 10 biggest rice growers also gets 5, and it is the exact same list. Big provinces lose the most tonnes because they grow the most rice. The model adds nothing beyond size, and it cannot tell which provinces lose the biggest share.
+- Panel question: "5 out of 10 is far above chance. Why don't you count that as a success?" Answer: tonnes lost depend mostly on how much a province grows, so the fair test is against a list of the biggest producers. That list scores the same 5 of 10 with the same provinces. Beating chance is easy. Beating size is the real test, and the model does not.

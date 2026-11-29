@@ -126,7 +126,7 @@ Train on events before 2023. Test on 2023-24 (D10, D34).
 - [x] **6.2 Decision tree** | J | `R/22_tree.R` -> `output/figures/5.4*`, `data/processed/model_tree.rds`
   - `rpart`, depth <= 3, same inputs as 6.1. Rare high-risk cases get extra weight if they are under 15% of rows (D33).
   - Done when: the confusion matrix and recall on 2023-24 are printed, the tree is drawn with `rpart.plot`, and its rules are written in plain words in `MODEL.md`.
-- [ ] **6.3 Top-10 hit rate** | J | `R/23_top10_hit.R`
+- [x] **6.3 Top-10 hit rate** | J | `R/23_top10_hit.R`
   - Predicted top 10 by tonnes lost in 2023-24 vs the actual top 10 (D34).
   - Done when: the overlap count (x of 10) and both lists are printed.
 - [ ] **6.4 Leave-one-event-out** (may slip) | J | `R/24_loeo.R`
