@@ -129,7 +129,7 @@ Train on events before 2023. Test on 2023-24 (D10, D34).
 - [x] **6.3 Top-10 hit rate** | J | `R/23_top10_hit.R`
   - Predicted top 10 by tonnes lost in 2023-24 vs the actual top 10 (D34).
   - Done when: the overlap count (x of 10) and both lists are printed.
-- [ ] **6.4 Leave-one-event-out** (may slip) | J | `R/24_loeo.R`
+- [x] **6.4 Leave-one-event-out** (may slip) | J | `R/24_loeo.R`
   - A plain loop that holds out each event in turn, for the baseline, the regression and the tree.
   - Done when: per-event RMSE (regression) and recall (tree) are printed, with the averages.
 - [ ] **6.5 Typical province loss (mixed model)** | J | `R/25_mixed_model.R` -> `data/processed/province_typical_loss.csv`

@@ -135,3 +135,49 @@ This file explains every statistics and model step, one entry per task in `ROADM
   I reran the script and got the reviewer's numbers, including the sensitivity run.
 - In plain words: we asked the regression to name the 10 provinces that would lose the most tonnes of rice in 2023-24. It got 5 right, which sounds good against 1.5 by chance. But simply listing the 10 biggest rice growers also gets 5, and it is the exact same list. Big provinces lose the most tonnes because they grow the most rice. The model adds nothing beyond size, and it cannot tell which provinces lose the biggest share.
 - Panel question: "5 out of 10 is far above chance. Why don't you count that as a success?" Answer: tonnes lost depend mostly on how much a province grows, so the fair test is against a list of the biggest producers. That list scores the same 5 of 10 with the same provinces. Beating chance is easy. Beating size is the real test, and the model does not.
+
+### 6.4 Leave-one-event-out
+- Script: `R/24_loeo.R`
+- Input -> output: `data/processed/layer2.csv` (plus `model_lm.rds` and `model_tree.rds` for a cross-check) -> printed results only
+- What it does: holds out each El Niño event in turn, refits the province mean, the 6.1 regression and the 6.2 tree on the other 10 events, and scores them on the held-out one. It then repeats this forward-only, predicting each event from earlier events only.
+- Decisions: D10 and D34 (LOEO as the backup to the single 2023-24 test), D63 (tree pruning with event folds, nested inside each training set), D65 (new: farm-type-mean reference, forward-only run, MAE and medians, baseline naming). Bruce et al. Ch 4 and 6 (cross-validation, RMSE) shaped the loop. No new package.
+- Rows: Layer 2 1,376 -> 1,267 with `irrigated_share` (11 events, 108-118 rows each). LOEO scores all 1,267. Forward-only holds out 926 rows (2002-03 on) and scores 923 (3 rows have no earlier province history). 0 missing in key columns.
+- The 2023-24 fold trains on the same 10 events as 6.1 and 6.2, and it reproduces the saved models' predictions exactly (checked in the script).
+- Regression and references, LOEO (11 events, loss % points):
+
+  | Guess | RMSE mean | RMSE median | MAE mean | Pooled RMSE |
+  |---|---|---|---|---|
+  | Predict 0 | 32.02 | 25.48 | 22.16 | 33.82 |
+  | Farm-type mean (2 numbers) | 30.12 | 24.95 | 20.43 | 32.09 |
+  | Province mean of the other events | 30.25 | 26.37 | 20.39 | 31.86 |
+  | Regression (`lm`) | 30.48 | 24.89 | 20.85 | 32.17 |
+
+  Per-event RMSE for the regression: 1991-92 34.5, 1994-95 42.4, 1997-98 36.8, 2002-03 21.3, 2004-05 24.0, 2006-07 23.3, 2009-10 24.9, 2015-16 29.7, 2018-19 17.3, 2019-20 57.6, 2023-24 23.6. The regression beats the province mean in 5 of 11 events and the farm-type mean in 7 of 11, but its average is worst of the three. Its biggest miss is 2015-16: the record ONI (2.59) predicts -29.8% against an actual -10.5%.
+- Forward-only (8 events, 2002-03 to 2023-24), mean RMSE: predict 0 27.88, farm-type mean 26.91, province mean 29.73, `lm` 28.21. MAE: 18.69 / 18.01 / 19.50 / 19.04. Here the raw province mean is worse than predicting 0 (it wins 3 of 8). With only 3 to 10 earlier events, a province's own average is too noisy.
+- Tree (LOEO): mean recall 0.502 vs 0.610 for the province rule (high if at least half its other events were high). Mean balanced accuracy 0.563 vs 0.631. The tree beats the province rule in 0 of 11 events (forward-only: 2 of 8, 0.575 vs 0.613). Pooled: recall 0.503 vs 0.591, balanced accuracy 0.566 vs 0.621. Pruning keeps 5 splits in 7 folds and 1 split only in 2018-19 and 2023-24, so the tree's shape is unstable across folds.
+- Traps the paper must avoid:
+  - 2015-16 tree recall 1.000 is not skill. With 2015-16 held out, its ONI (2.59) is above every training event, the tree splits first on `oni_peak >= 2.18`, and it calls 100% of rows high. Balanced accuracy is 0.500, the same as "always high".
+  - "The province mean beats predict 0 in 8 of 11" does not prove provinces have a persistent loss level. The 2-number farm-type mean also beats predict 0 in 8 of 11. Beating 0 only reflects that losses average below 0 and that rainfed loses more.
+  - The evidence that does point to persistence: the province rule's balanced accuracy is above 0.5 in all 11 events (0.534 to 0.749). In the forward-only run it stays above the tree. Province history carries some signal, but raw % averages are too noisy to use alone. That is the case for partial pooling in 6.5. The review's quick mixed-model check scored LOEO RMSE 29.3, which 6.5 must confirm.
+  - LOEO trains on events after the held-out one, so it treats events as exchangeable. It is not a real-time forecast. The forward-only run is that check, and it does not change any verdict.
+  - Outliers: 2 Northern Samar rows in 2019-20 (+412% irrigated, +308% rainfed, a 1-quarter event) hold 19.5% of the province mean's squared error. That is why MAE and medians are shown. They do not change the verdict.
+- Was 2023-24 unusual? For the regression, no: its 2023-24 RMSE (23.6) sits near its median (24.9). For the province mean, yes: 2023-24 (26.4) is one of only 3 events where it loses to predict 0.
+- Checks: `stopifnot` on:
+  - no missing key columns and unique province x farm type x event keys;
+  - the label matching `loss_pct <= -10`, and factor levels low/high;
+  - the D33 weight rule staying off in every fold (high share >= 15%);
+  - each pruned tree's root holding all training rows, with its split count matching the CV-best row;
+  - every held-out row scored, with no missing predictions;
+  - both classes present in every event;
+  - the 2023-24 fold matching the saved 6.1 and 6.2 models;
+  - forward-only training sets containing only earlier events.
+- Review (Antigravity Gemini 4 Neon): confirmed no leakage in any fold, including the inner tree pruning (identical across seeds, matched by a manual loop). It found:
+  - Two checks were true by construction. They were replaced with the list above, including the saved-model match.
+  - "Province mean beats 0 in 8 of 11" was weak evidence. The farm-type mean was added and beats the province mean on average.
+  - The 2019-20 outliers distorted RMSE. MAE and medians were added.
+  - Training on future events needed clearer wording. The baseline was renamed and the forward-only run was added.
+  - The 2015-16 recall trap and the tree's instability needed to be stated.
+
+  I reran the script and got the reviewer's numbers for all of these.
+- In plain words: we repeated the 2023-24 test 11 times, hiding a different El Niño each time. Neither the regression nor the tree beat the simplest guess, "rainfed farms lose X%, irrigated farms lose Y%". So 2023-24 was not bad luck. Our inputs really cannot say which province gets hit in a given event. But a province's own history does sort high-risk from low-risk better than chance in every event. That signal is real but noisy, which is exactly what the 6.5 mixed model is built to handle.
+- Panel question: "Why test on 11 events when you already had a 2023-24 test?" Answer: one event gives one noisy score. If 2023-24 had been unusual, we could have blamed it. Hiding each event in turn gives 11 scores. They agree with 2023-24: neither model beats a two-number guess by farm type.
