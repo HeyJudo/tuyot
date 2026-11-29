@@ -275,3 +275,53 @@ Layer 1 is one row per province, year, quarter and ecosystem. It sets each harve
 - Checks: `stopifnot` on 12 events with unique names, 2023-24 present, no gaps in the quarters or inside runs, every event matched to its own NOAA-rule episode and every in-window episode matched, the same peak as NOAA, `oni_peak` >= `oni_lag_peak`, 2015-16 the strongest at 2.59, and `event_id` filled exactly on El Niño rows.
 - In plain words: an El Niño event is a stretch of back-to-back El Niño harvest quarters. We found 12 from 1987 to 2025, the same 12 NOAA's own rule finds, with the same peak strength. The strongest are 2015-16 (2.59) and 1997-98 (2.37), the two events the 2026-27 scenarios compare against. The first 3 events are marked less certain because their expected harvest rests on weaker ground.
 - Panel question: "Why is 2015-16's strength 2.59 when your El Niño reading never goes above 2.29?" Answer: the 2.29 is a 6-month average used to label quarters. Strength uses the highest 3-month season, which is how NOAA reports events and how the 2026-27 scenarios are written. Mixing the two scales would make next year look stronger than any past event.
+
+### 4.2 Build Layer 2
+- Script: `R/15_layer2.R`
+- Input -> output: `data/processed/layer1.csv`, `events.csv` -> `data/processed/layer2.csv` (1,376 rows x 13 columns: `province, region, ecosystem, event_id, n_quarters, expected_t, actual_t, loss_t, loss_pct, oni_peak, less_certain, irrigated_share, high_risk`)
+- What it does: for each province, farm type and El Niño event, it adds up the actual and expected harvest over the event's Q1-Q2 quarters and measures the gap in tonnes and %. It adds the event's strength, the province's irrigated share before the event and a high-risk flag. It also splits each event's national loss into less area harvested and lower yield.
+- Decisions: D09 (Layer 2 grain), D57 (Q1-Q2 quarters only), D32 and D61 b (`irrigated_share`), D33 (`high_risk` = loss <= -10%), D61 a (small-base rule), D61 c (area vs yield split), D61 d (2015 Q2 kept), D58 (the main model reads `loss_pct`).
+- Rows: 4,822 El Niño rows in Layer 1 -> 2,916 in Q1-Q2 -> 1,406 province x ecosystem x event groups -> 1,376 after the small-base rule (30 dropped, 0.016% of expected tonnes). 69 provinces (Sulu and Tawi-tawi harvest only in Q3). 821 irrigated and 555 rainfed rows. 98 rows sum fewer quarters than their event because D52 dropped that province's Q1 or Q2 series. Missing: `irrigated_share` 109 (all of 1987-88, on purpose). Every other column 0.
+- Results:
+  - `loss_pct`: median -8.0%, middle 50% -24.0% to +4.6%. 3 rows are -100% (no harvest at all).
+  - High risk (loss <= -10%): 45.3% of rows. Irrigated 39.1%, rainfed 54.4%. This supports H2.
+  - `irrigated_share`: median 0.705.
+- National loss per event (Q1-Q2 El Niño quarters, tonnes), split into area harvested and yield:
+
+  | Event | Quarters | Loss % | Area % | Yield % | Bigger |
+  |---|---|---|---|---|---|
+  | 1987-88 | 1987 Q1-Q2, 1988 Q1-Q2 | +0.08 | +2.77 | -2.61 | (no loss, flat-edge baseline) |
+  | 1991-92 | 1992 Q1-Q2 | -10.41 | -7.22 | -3.44 | area |
+  | 1994-95 | 1995 Q1-Q2 | -5.25 | -1.21 | -4.09 | yield |
+  | 1997-98 | 1998 Q1-Q2 | -29.54 | -20.38 | -11.51 | area |
+  | 2002-03 | 2003 Q1-Q2 | -9.55 | -6.78 | -2.97 | area |
+  | 2004-05 | 2005 Q1-Q2 | -5.32 | -7.93 | +2.83 | area |
+  | 2006-07 | 2007 Q1-Q2 | -0.38 | -3.68 | +3.42 | area |
+  | 2009-10 | 2010 Q1-Q2 | -9.42 | -6.52 | -3.11 | area |
+  | 2015-16 | 2015 Q2, 2016 Q1-Q2 | -4.31 | -4.54 | +0.24 | area |
+  | 2018-19 | 2019 Q1-Q2 | -4.56 | -1.63 | -2.98 | yield |
+  | 2019-20 | 2020 Q2 | -3.18 | -0.71 | -2.49 | yield |
+  | 2023-24 | 2024 Q1-Q2 | -8.29 | -4.57 | -3.90 | area |
+
+  All events together: area -4.87%, yield -2.08%, total -6.85%. Area is the bigger channel in 8 of the 11 losing events, which matches Roberts et al. 2009. Expected yield uses the D53 rule, and loess won in both quarters (LOYO RMSE Q1 0.089 vs line 0.106 t/ha, Q2 0.136 vs 0.154). Neutral years sit within 0.3% of expected yield. Area % and yield % multiply to the loss: (1 + area) x (1 + yield) = 1 + loss.
+- 2015 Q2 (D61 d): 2015-16 is -4.31% nationally with 2015 Q2 and -7.32% without. 2015 Q2 alone was +2.11%, because the damage had not landed yet. The province median for 2015-16 is -8.15%. Its 10 rainfed series that only have a Q1 quarter skip 2015 Q2 and average -25.0%, against -9.4% for series with all 3 quarters (from review).
+- Notes for 6.1-6.5:
+  - (1) 45% high risk is not rare. In the 11 years where Q1 and Q2 are both neutral, the same -10% line flags 27.1% of rows (irrigated 21.8%, rainfed 34.8%), so normal year-to-year swing explains much of the 45%. D33's extra weight (only under 15%) will not switch on. `MODEL.md` should say that D11's "high-risk cases are rare" does not hold, and compare tree recall with this 27% neutral rate.
+  - (2) `lm` drops 1987-88 because its `irrigated_share` is blank, so 6.1 trains on 1,150 rows and 6.4 cannot score `lm` on a held-out 1987-88. `lmer` (6.5) has no `irrigated_share` and keeps all 1,376 rows.
+  - (3) Layer 2 has no `wet_shock` column. The D46 rerun in 6.1 rebuilds event losses from `layer1.csv`. Only 5 of the 2,916 Q1-Q2 El Niño rows are `wet_shock`.
+  - (4) Cebu, Misamis Oriental and Siquijor show `irrigated_share` 1.0 because D52 dropped all their rainfed series. The review rebuilt the share from raw PSA area: Cebu is really 0.48 in 1991-92 and 0.90 in 2023-24. The effect on the 6.1 regression is under 0.01 RMSE points (D61 b).
+- Review (Antigravity Gemini 4 Neon): reran the script in a temp folder and got a byte-identical `layer2.csv`. It recomputed the 1997-98 (-29.54%), 2023-24 (-8.29%) and 2015-16 numbers and the high-risk share, and confirmed no event year enters any `irrigated_share` window. It found:
+  - The straight-line yield trend misread the area vs yield split. Fixed with the D53 rule, and 2023-24 changed from yield-led to area-led.
+  - Two checks were true by construction and could not catch a leak. Replaced by a leakage check against each event's first year taken directly from Layer 1, an independent recompute of the 2023-24 shares, and a check that expected area x expected yield = expected tonnes.
+  - The Cebu share bias, the high-risk base rate and the 2015-16 quarter mix (notes above).
+  - The small-base rule was not written down. It is now D61 a.
+
+  I checked the LOYO scores, the 2023-24 split, the Cebu shares and the 27.1% neutral rate myself. `layer2.csv` did not change.
+- Checks: `stopifnot` on:
+  - no repeated province x ecosystem x event, and expected >= 500 t per quarter on every row;
+  - tonnes adding up to Layer 1's Q1-Q2 El Niño gap, both by row and nationally;
+  - every `irrigated_share` window ending before the event's first year (from Layer 1), the 2023-24 shares matching a recompute from 2020-22, blanks only in 1987-88, and shares between 0 and 1;
+  - expected area x expected yield = expected tonnes, with neutral yield within 2% of expected;
+  - no blank `loss_pct` or `oni_peak`.
+- In plain words: Layer 2 has one row per province, farm type and El Niño event, 1,376 rows in all. Each row says how much rice that province lost in the dry-season harvest of that event, against what we expected. The typical row lost 8%. Rainfed farms crossed the -10% line more often than irrigated ones (54% vs 39%). Nationally, most of the loss came from fewer hectares harvested, not from lower yield per hectare.
+- Panel question: "Why is the irrigated share taken from the years before the event instead of the event itself?" Answer: during El Niño, farmers leave dry rainfed fields unplanted, so the event-year share rises because of the drought itself. Using it to explain the loss would let the answer leak into the input. The 3 years before show how protected the province was going in.
