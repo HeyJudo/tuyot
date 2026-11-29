@@ -74,7 +74,7 @@ All outputs go to `data/processed/`.
 - [x] **2.4 Province rainfall** | J | `R/10_rain_province.R` -> `data/processed/rain_quarterly.csv`, `data/processed/boundaries_1987.geojson`
   - Boundaries are dissolved to 1987 parents. Monthly province mean by area overlap with `terra::extract(exact = TRUE)`. Quarterly totals and % anomaly vs the 1991-2020 mean for the same province and quarter (D26).
   - Done when: every parent province has every quarter from 1987 Q1 to 2024 Q4, rainfall >= 0, and 2025 is NA and says why. The dissolved file has one feature per parent.
-- [ ] **2.5 Poverty to parents** | J | `R/11_poverty_parent.R` -> `data/processed/poverty_parent.csv`
+- [x] **2.5 Poverty to parents** | J | `R/11_poverty_parent.R` -> `data/processed/poverty_parent.csv`
   - Merged provinces get total poor ÷ total population (D28).
   - Done when: one row per parent, incidence between 0 and 100, 0 missing parents.
 
