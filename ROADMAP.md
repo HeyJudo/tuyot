@@ -80,7 +80,7 @@ All outputs go to `data/processed/`.
 
 ## Phase 3. Layer 1: province x quarter x ecosystem
 
-- [ ] **3.1 Expected harvest** | J | `R/12_expected_harvest.R` -> `data/processed/expected.csv`
+- [x] **3.1 Expected harvest** | J | `R/12_expected_harvest.R` -> `data/processed/expected.csv`
   - One fit per province x quarter x ecosystem, on neutral quarters only. Loess and a linear trend are scored by leave-one-year-out RMSE on neutral years, and the lower one is kept (D24).
   - Done when: the RMSE comparison table is printed with the winner named, every kept series has an expected value for every year, and expected >= 0.
 - [ ] **3.2 Build Layer 1** | J | `R/13_layer1.R` -> `data/processed/layer1.csv`

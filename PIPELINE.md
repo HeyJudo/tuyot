@@ -187,3 +187,34 @@ This is the cleaning step of ETL. Each source arrives in its own shape: PSA coun
 - Limits: PSA publishes the share poor with 1 decimal, so derived population carries rounding error. For merged parents it moves the share poor by at most 0.06 points (Basilan). These are survey estimates, and PSA advises against ranking provinces by them alone (D45).
 - In plain words: PSA reports poverty for today's provinces and some cities, so we put the pieces back together into our 73 provinces. We add up poor people and total people first and then divide, so a small split-off province does not count as much as a big one.
 - Panel question: "Why not just average the poverty rates of merged provinces?" Answer: an average treats a small province and a big one as equal. Guimaras (6.5% poor, about 190k people) and Iloilo (15.2%, about 2.6M people) average to 10.9%, but the true share for the two together is 14.6% (D28).
+
+## Phase 3. Layer 1: province x quarter x ecosystem
+
+Layer 1 is one row per province, year, quarter and ecosystem. It sets each harvest next to the harvest that was normal for it, so the gap can be read as El Niño's damage (D04, D09).
+
+### 3.1 Expected harvest
+- Script: `R/12_expected_harvest.R`
+- Input -> output: `data/processed/psa_clean.csv`, `data/processed/oni_quarterly.csv` -> `data/processed/expected.csv` (18,720 rows: `province, year, quarter, ecosystem, expected_t, method, held_flat, loyo_expected_t`)
+- What it does: for each of the 480 series (province x quarter x ecosystem), it fits a trend through the neutral years only. Three candidates compete: a straight line, a straight line with a jump in 1994, and a loess curve. Each is scored by leave-one-year-out (LOYO) RMSE: hide one neutral year, fit on the rest, predict the hidden year, and repeat for every neutral year. The best candidate is refit on all neutral years and gives the expected harvest for all 39 years.
+- Decisions: D24 (neutral years only, scored by LOYO), D53 (winner per series, a tie keeps the simpler one), D54 (flat edges, fits below 0 set to 0), D55 (1994 step), D22 (tonnes, not yield). Loess uses `degree = 1` and `span = 0.75`, so each point is fit by a local straight line through the nearest 75% of years. That is steadier than the default curved fit with only 11-24 points per series. Bruce et al. ch4: choose models by out-of-sample RMSE, because in-sample fit always favors the more flexible model.
+- Lookup: R's `predict.loess` help (via Context7) states that loess returns NA outside its data unless `surface = "direct"`. Flat edges (D54) make that setting unnecessary.
+- Rows: 18,720 -> 18,720 after the ONI join (0 missing phase, 0 missing harvest). 480 series fit, 18,720 rows out (480 x 39). Neutral years per series: 11 to 24, median 24 (Q2 has only 11). 0 warnings from `lm` or `loess`.
+- LOYO RMSE, as % of each series' mean neutral harvest:
+
+  | Method | Series won | Median RMSE | Mean RMSE |
+  |---|---|---|---|
+  | Linear trend | 84 | 34.5% | 43.4% |
+  | Linear + 1994 step | 86 | 34.2% | 42.5% |
+  | Loess | 310 | 31.5% | 38.7% |
+  | Kept winner per series | 480 | 30.7% | 37.6% |
+  | Flat neutral mean (reference, never kept) | - | 49.1% | 56.9% |
+
+  Loess wins most series in every quarter x ecosystem group, but each series keeps its own winner. The flat mean beats the kept winner in only 30 of 480 series. Biggest series: Nueva Ecija Q2 irrigated (loess 54,723 t vs line 76,443 t), Nueva Ecija Q4 irrigated (loess 82,100 vs line 82,421), Isabela Q4 irrigated (step wins, 82,614 vs line 82,941).
+- 1994 check: in neutral years, the gap between actual and expected harvest should be near 0 both before and after 1994. With the step candidate (1990-93 / 1994-2000): Q1 +2.0% / -4.6%, Q2 -3.3% / +4.3%, Q3 -10.0% / +0.3%, Q4 +6.8% / -8.2%. Without it (review finding), Q2 was -7.9% / +11.0% and Q3 -16.5% / +6.8%.
+- Flat edges: 1,064 values sit outside their series' neutral years and are held flat (1987: 480, 1988: 359, 1989: 225). No Q1 or Q2 is neutral before 1990. The first version extended the slope instead, which sent 1987-89 to 0 t in 74 series, e.g. Leyte Q2 irrigated harvested 56,655 t in 1987-88 against 0 t expected. That would have turned the 1987 El Niño into a fake gain.
+- Zeros: 176 values in 45 series still fit below 0 and are set to 0. Most are pre-1994 Q2-Q3 series that grew from almost nothing. They hold 185,135 t, 0.032% of all 1987-2025 harvest, and get no % anomaly in 3.2.
+- Checks: `stopifnot` on 480 series x 39 rows, no repeated keys, `expected_t` >= 0 with no blanks, a LOYO prediction for every neutral year and nowhere else (`loyo_expected_t` is blank in the 9,540 non-neutral rows by design), and LOYO differing from the full fit in more than 90% of neutral rows (it is 99.3%). That last check fails if the hidden year leaks into its own fit. 3.2 uses `loyo_expected_t` for the honest bias check and the z-score SD (D53).
+- Review (Antigravity Claude Opus 5.5): rebuilt the fits and LOYO for 8 random series from scratch (same to 0.005 t) and confirmed no El Niño, La Niña or hidden year enters any fit or score. It found the 1994 calendar bias (fixed by D55) and the missing leak check (added).
+- Limits: (1) Q3 and Q4 keep a neutral-year gap of up to 10% before 1994, so early El Niño losses in those quarters are less certain. Most El Niño quarters are Q1-Q2 (26 of 41), where the gap is under 5%. (2) Q2 has only 11 neutral years (1990, 1991, 1993, 1994, 1997, 2002, 2004, 2013, 2014, 2017, 2025), with long gaps (1998-2001, 2005-2012, 2018-2024). Its expected values there are interpolated between few points. The 2023-24 test event falls in the last gap, between 2017 and 2025. (3) The 1986-88 El Niño has no neutral years before it, so its expected harvest rests on the flat edge from about 1990. Task 4.1 should mark events before 1998 as less certain.
+- In plain words: to measure a loss, we first need to know what a normal harvest would have been. For each province, quarter and farm type we draw a trend through the normal (neutral) years only, so El Niño cannot drag "normal" down. We test three trend shapes by hiding one year at a time and checking which one guesses it best. Each series keeps its best shape, and the smooth curve won most (310 of 480).
+- Panel question: "Why not just use the average harvest as normal?" Answer: palay output more than doubled, from 8.5 million t in 1987 to 19.6 million t in 2025 (kept series), so an average would call every early year a loss and every recent year a gain. We tested it: the average misses a hidden normal year by 49% of the series' harvest, our trends by 31%.
