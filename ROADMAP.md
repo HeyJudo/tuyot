@@ -26,9 +26,9 @@ Figure tasks also need: a PNG in `output/figures/` named by paper section (e.g. 
 
 ## Must ship by Monday night
 
-Phases 0-4, tasks 5.1-5.4, 6.1-6.3, 7.1-7.3, 8.1-8.3.
+Phases 0-4, tasks 5.1-5.4, 6.1-6.3, 6.5, 7.1-7.3, 8.1-8.3.
 
-Everything else (5.5, 6.4, 6.5, 7.4, 8.4, Phase 9) may slip to Tuesday, Dec 1. If time runs short, Phase 9 is dropped first.
+Everything else (5.5, 6.4, 6.6, 7.4, 8.4, Phase 9) may slip to Tuesday, Dec 1. If time runs short, Phase 9 is dropped first.
 
 ## Phase 0. Setup
 
@@ -91,12 +91,11 @@ All outputs go to `data/processed/`.
 ## Phase 4. Layer 2: province x ecosystem x El Niño event
 
 - [ ] **4.1 Event list** | J | `R/14_events.R` -> `data/processed/events.csv`, updates `event_id` in `layer1.csv`
-  - An event is a run of back-to-back El Niño quarters. Strength = the peak ONI in the run (D29).
-  - Done when: about 10-11 events are printed with start, end and peak ONI, the 2023-24 event is present, and the list is compared side by side with NOAA's event list in the doc entry.
+  - An event is a run of back-to-back El Niño quarters. Strength = the peak ONI in the run (D29), taken from the 3-month seasons (see the 2.3 note in `PIPELINE.md`).
+  - Done when: about 10-12 events are printed with start, end and peak ONI, the 2023-24 event is present, the list is compared side by side with NOAA's event list in the doc entry, and events before 1998 are marked less certain (flat edges and the 1994 calendar shift, see 3.1).
 - [ ] **4.2 Build Layer 2** | J | `R/15_layer2.R` -> `data/processed/layer2.csv`
-  - Per province x ecosystem x event: `loss_pct = sum(actual - expected) / sum(expected)`, `loss_t`, `oni_peak`, `irrigated_share` (province mean over the 3 years before the event, D32), `high_risk` (loss_pct <= -10%, D33).
-  - Done when: 0 duplicate keys, a `stopifnot` proves `irrigated_share` uses only years before each event, and the high-risk share (%) is printed.
-
+  - Per province x ecosystem x event: `loss_pct = sum(actual - expected) / sum(expected)` over the event's Q1-Q2 quarters (D57), `loss_t`, `oni_peak`, `irrigated_share` (province mean over the 3 years before the event, D32), `high_risk` (loss_pct <= -10%, D33).
+  - Done when: 0 duplicate keys, a `stopifnot` proves `irrigated_share` uses only years before each event, the high-risk share (%) is printed, and the national loss per event is printed split into area harvested and yield (Roberts et al. 2009 found area was the main channel).
 ## Phase 5. Statistical tests (Chapter 4: z-scores, t-test)
 
 - [ ] **5.1 EDA figures** | T | `R/16_eda.R` -> `output/figures/5.1*`
@@ -131,16 +130,19 @@ Train on events before 2023. Test on 2023-24 (D10, D34).
 - [ ] **6.4 Leave-one-event-out** (may slip) | J | `R/24_loeo.R`
   - A plain loop that holds out each event in turn, for the baseline, the regression and the tree.
   - Done when: per-event RMSE (regression) and recall (tree) are printed, with the averages.
-- [ ] **6.5 Mixed-model challenger** (may slip) | J | `R/25_mixed_model.R`
-  - `lme4::lmer(loss_pct ~ oni_peak * ecosystem + irrigated_share + (1 | province) + (1 | event))`. Kept only if its leave-one-event-out RMSE beats the regression's. A tie keeps the regression (D33, D19).
-  - Done when: both RMSEs are printed side by side and the winner is named in `MODEL.md`.
+- [ ] **6.5 Typical province loss (mixed model)** | J | `R/25_mixed_model.R` -> `data/processed/province_typical_loss.csv`
+  - `lme4::lmer(loss_pct ~ ecosystem + (1 | region/province) + (1 | event))`. Challenger adds `oni_peak * ecosystem`, kept only if its leave-one-event-out score is better (D58, D19). Output per province x ecosystem: typical loss, 80% interval, tier (likely high / uncertain / likely low), and the raw mean next to it so real hotspots are not hidden by pooling.
+  - Done when: leave-one-event-out RMSE is printed for the model and 3 baselines (0, province own mean, region mean), 80% interval coverage is printed, split-half reliability of province estimates is printed (early vs late and 200 random halves), 2023-24 is reported as a retrospective case study, region estimates are printed, and `MODEL.md` states plainly that next-event province hits cannot be forecast (D58).
+- [ ] **6.6 Satellite check** (may slip) | J | `R/31_vhi_check.R` -> `data/raw/vhi/`, `data/processed/vhi_quarterly.csv`
+  - NOAA STAR rice-masked weekly VHI by province, 1987-2025, mapped to 1987 parents. Quarterly mean and anomaly vs 1991-2020 (D59). A check only, never a model input. Numbered 31 so `run_all.R` runs it after 6.5.
+  - Done when: VHI covers at least 65 parents, the within-event correlation of VHI anomaly with `loss_pct` is printed by ecosystem, and the province typical loss from 6.5 is compared with typical VHI anomaly (rank correlation printed).
 
 ## Phase 7. 2026-27 scenarios and priority
 
 - [ ] **7.1 Scenario forecast** | J | `R/26_scenarios.R` -> `data/processed/scenarios.csv`
   - Before running, check NOAA's current forecast peak and record it in the doc entry. Scenarios: ONI 2.4 ("like 1997-98"), 2.6 ("like 2015-16"), 3.0 ("beyond any past event", labeled as extrapolation) (D35).
-  - Window: 2027 Q1-Q2. Expected = mean of the last 5 neutral years per province x quarter x ecosystem. `tonnes_at_risk` = predicted % loss x expected. `people_fed` = tonnes x 0.65 ÷ per-capita consumption (D36, D16).
-  - Done when: one row per province x ecosystem x scenario, national tonnes at risk per scenario are printed in both palay and milled rice, and the model's average error from 6.1 is printed as the uncertainty. People fed is printed at 109.874 kg (eaten) and 128.43 kg (available) per person (D47).
+  - Window: 2027 Q1-Q2. Expected = mean of the last 5 neutral years per province x quarter x ecosystem. `tonnes_at_risk` = predicted % loss x expected, where predicted % loss is the province's typical loss from 6.5 at the scenario's ONI (D58). Each row carries the 80% interval. `people_fed` = tonnes x 0.65 ÷ per-capita consumption (D36, D16).
+  - Done when: one row per province x ecosystem x scenario, national tonnes at risk per scenario are printed in both palay and milled rice, and national tonnes at risk carry the 80% interval from 6.5 (D58). People fed is printed at 109.874 kg (eaten) and 128.43 kg (available) per person (D47).
 - [ ] **7.2 Priority lists** | T | `R/27_priority.R` -> `data/processed/priority_lists.csv`
   - Main: z(tonnes at risk) + z(% loss) + z(poverty), equal weights. Alternates: by tonnes at risk, by % loss, by tonnes at risk x poverty. Robust list: provinces in 3 or more of the 4 lists. Every list is built for every scenario (D37).
   - Done when: all lists are printed for the 2.6 scenario, the robust list is printed, and each list has exactly 10 provinces per scenario (`stopifnot`).
@@ -179,5 +181,7 @@ Built after the must-ship list. R does all analysis. The site only displays file
 - Outline Section 4.5 is out of date. Poverty and rainfall are not model inputs (D07, D08, D32). The scenarios are now ONI 2.4 / 2.6 / 3.0 (D35).
 - Section 5.6 describes a website, not a Shiny app (D39).
 - Section 3 should add David et al. (2007, province drought vulnerability) and the Stanford Luzon ENSO-rice study (authors to verify). Section 1 can cite PAGASA's drought outlook and DA's priority areas as existing tools that do not rank provinces by rice loss.
-- Extras are Future Work (D21).
+- Extras are Future Work (D21, D59): typhoon tracks (IBTrACS), SPEI drought index, ERA5-Land soil moisture, PAGASA and C3S seasonal forecasts, PhilRice PRiSM satellite rice maps, DA, PCIC and NIA records.
+- The main question changed (D58): provinces' and regions' TYPICAL El Niño loss, with uncertainty. Section 1 and the Abstract use the new wording. Section 6 states that next-event province hits could not be forecast and how that was tested.
+- Notes for 5.2 and 5.3 (from the 3.2 review): compare El Niño z-flags with the fair neutral baseline (1.74%), not neutral `z_score` (0.74%). Print H1 also tonne-weighted, by per-province median, without 1987-89, and with `loyo_expected_t` on the neutral side.
 - Section 6 limitations: typhoons are not in the data. The defense is the drought fingerprint (dry-season timing, rain deficit, rainfed worse than irrigated, bigger loss with stronger events) plus the wet-shock check (D46). PSA advises against ranking provinces by poverty point estimates, so the priority score states this and leans on the robust list (D45).

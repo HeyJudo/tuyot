@@ -4,9 +4,9 @@ Intro to Data Science, Chapter 7 final project. Presentation Thursday, Dec 3, 20
 
 ## 0. Project context
 
-Question: which Philippine provinces lose the most rice when El Niño hits, and where should help go first in 2026-27?
+Question: which Philippine provinces and regions typically lose the most rice when El Niño hits, and where should help go first in 2026-27? (D58)
 
-Main objective: use province-level data (1987-2024) to measure El Niño's past damage to rice, predict 2026-27 risk by province, and turn it into a priority map.
+Main objective: use province-level data (1987-2025) to measure El Niño's past damage to rice, estimate each province's typical El Niño loss with uncertainty, turn it into 2026-27 risk scenarios, and build a priority map. The project does not claim to forecast which province is hit hardest in the next event (tested, D58).
 
 Hypotheses:
 - H1: rice harvest is lower in El Niño quarters than in neutral quarters.
