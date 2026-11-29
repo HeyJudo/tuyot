@@ -45,7 +45,7 @@ All outputs go to `data/raw/`. Never edited by hand.
   - Done when: both files have 39 years x 4 quarters x 2 ecosystems for every geolocation. Counts per year printed. 0 duplicate geolocation-year-quarter-ecosystem keys.
 - [x] **1.2 NOAA ONI** | J | `R/02_extract_oni.R` -> `data/raw/oni.ascii.txt`
   - Done when: every 3-month season from DJF 1987 to NDJ 2025 is present, no gaps. Spot check: OND 2015 = 2.45 (or the current NOAA value, printed).
-- [ ] **1.3 CHIRPS monthly rainfall** | J | `R/03_extract_chirps.R` -> `data/raw/chirps_ph_monthly.nc`
+- [x] **1.3 CHIRPS monthly rainfall** | J | `R/03_extract_chirps.R` -> `data/raw/chirps_ph_monthly.nc`
   - ERDDAP `chirps20GlobalMonthlyP05`, Philippines box (lon 116-127, lat 4-21.5), Jan 1987 to Feb 2025 (D26).
   - Done when: 458 monthly layers, the box matches, all values >= 0 or NA, file size printed.
 - [x] **1.4 Province boundaries** | J | `R/04_extract_boundaries.R` -> `data/raw/boundaries/`

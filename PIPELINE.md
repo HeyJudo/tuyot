@@ -74,3 +74,16 @@ Data steps, one entry per `ROADMAP.md` task. Feeds paper Section 2.
 - Reliability: PSA is the official source. The 2012 and 2015-2016 values match figures quoted in the press from PSA's survey. Limits: the survey is about 10 years old, and it excludes leftovers and waste. PSA's supply-based figure (Supply Utilization Accounts) is higher, about 119 kg, because it counts all rice available, not only rice eaten.
 - In plain words: this is how much rice an average Filipino eats in a year, about 110 kg, from a PSA household survey. We use it to turn lost tonnes of rice into the number of people that rice would have fed for a year.
 - Panel question: "Why a 2015-2016 number?" Answer: it is the latest in PSA's survey table. Eating habits change slowly. A newer supply-based figure (about 119 kg) would lower people fed by about 8%, which does not change which provinces rank first.
+
+### 1.3 CHIRPS monthly rainfall
+- Script: `R/03_extract_chirps.R`
+- Input -> output: NOAA ERDDAP `chirps20GlobalMonthlyP05` (variable `precip`, mm/month) -> `data/raw/chirps_ph_monthly.nc` (135.54 MB)
+- What it does: one ERDDAP request for monthly 0.05° CHIRPS v2.0 rainfall over the Philippines box (lon 116-127, lat 4-21.5), Jan 1987 to Feb 2025, saved as NetCDF, then checked with terra.
+- Decisions: D26 (source, box, no `chirps` or `exactextractr` package). D07 (rainfall explains the mechanism only, it is not a forecast input). ERDDAP's last month is Feb 2025 (dataset runs 1981-01 to 2025-02).
+- Rows: 458 monthly layers x 77,571 cells (351 x 221). 60,453 ocean cells are NA in every layer (77.9%), leaving 17,118 land cells. Values 0.00 to 1,850.32 mm/month, mean 221.37.
+- Checks: `stopifnot` on 458 layers, dates equal to every month Jan 1987 to Feb 2025 with no gaps or duplicates, extent within one cell of the box, all values >= 0, no layer fully NA. Every province boundary from 1.4 lies inside the box (0 km² outside).
+- Reliability: CHIRPS is made by the UCSB Climate Hazards Center (Funk et al. 2015). Jan 2016 was compared pixel by pixel with CHC's official file: identical, max difference 0.00 mm over 17,118 land cells. Over Philippine land, the 1991-2020 mean is 2,704 mm/year, vs 2,626 mm in the World Bank Climate Knowledge Portal (+3%). Jan-Apr rainfall fell 70% below normal in 1998, 65% in 2016 and 43% in 2024, all El Niño dry seasons.
+- Limits: few PAGASA stations feed CHIRPS, mostly coastal, so interiors rely on satellite estimates. Satellite rain tends to be underestimated on mountains (Cordillera, Sierra Madre). The Mar-Dec 2025 gap does not matter because rainfall is never a model input (D07).
+- Warning: "package 'terra' was built under R version 4.6.2". Harmless patch difference (see 0.1).
+- In plain words: we downloaded monthly rainfall maps of the Philippines on a 5 km grid, from Jan 1987 to Feb 2025. Each map shows how many millimeters of rain fell on land. In past El Niño dry seasons, rain dropped 40-70% below normal, which is the drought that hurts rainfed rice.
+- Panel question: "Why trust satellite rainfall instead of PAGASA stations?" Answer: CHIRPS blends PAGASA station data with satellite estimates, so it covers every province, including those with no station. Its long-term average is within 3% of the World Bank figure for the Philippines.
