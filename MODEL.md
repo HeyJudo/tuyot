@@ -55,3 +55,41 @@ This file explains every statistics and model step, one entry per task in `ROADM
   I reran the script and got the reviewer's irrigated (p 0.013), rainfed (p 0.056), H4 (p 0.246) and without-1997-98 numbers.
 - In plain words: we trained a model on 10 past El Niños and asked it to guess each province's loss in 2023-24. It guessed better than "same as this province's past average", but worse than simply guessing "no loss". So the model cannot tell in advance which province gets hit hardest. Across events, stronger El Niños do go with bigger losses: about 10 more points of loss per 1.0 of ONI. The test that counts events instead of rows still finds this (p 0.025). Irrigation's protection does not shrink in strong events, so H4 fails.
 - Panel question: "Your `lm` says p = 0.00000000002 for El Niño strength. Why do you report 0.025?" Answer: all provinces in one event share the same El Niño strength, so 1,267 rows hold only 11 strength values. `lm` counts every row as new evidence and is far too confident. The mixed model counts events, which is the honest sample size.
+
+### 6.2 Decision tree
+- Script: `R/22_tree.R`
+- Input -> output: `data/processed/layer2.csv` -> `data/processed/model_tree.rds` (pruned tree), `output/figures/5.4a_decision_tree.png`
+- What it does: trains an `rpart` classification tree (depth <= 3) to label each province x farm type x event as high risk (loss <= -10%) from `oni_peak`, `ecosystem` and `irrigated_share`. Prunes it with leave-one-event-out CV and scores it on 2023-24.
+- Decisions: D33 (rpart, depth <= 3, -10% label, weight rule), D34 (event split, baseline), D63 (new: event-fold pruning, classification baseline, references, grown tree drawn with pruned parts grey). Bruce et al. Ch 5 (recall, precision, specificity, confusion matrix, never trust accuracy alone) and Ch 6 (prune at the CV-error minimum) shaped scoring and pruning. No new package.
+- Rows: Layer 2 1,376 -> 1,267 with `irrigated_share` -> train 1,150 (10 events) + test 117 (2023-24). 0 missing in key columns. Every test row has a baseline. 14 test rows sit on an exact 50% past rate and count as high.
+- High risk is not rare: 46.5% of training rows and 46.2% of test rows. D11's "high-risk cases are rare" does not hold, so the D33 extra weight (only under 15%) stayed off. In neutral years the same -10% line flags 27.1% of rows (4.2 note), so normal year-to-year swing explains much of the label.
+- Pruning (xerror = leave-one-event-out error, 1.0 = always guessing the majority class): 0 splits 1.000, 1 split 0.882, 3 splits 0.914, 5 splits 0.897. The 1-split tree wins. The 1-SE rule picks the same tree. `xstd` (0.031) treats rows as independent, so it understates the real uncertainty. The review's event-clustered SE for the first split's gain is 0.090 (1.3 SEs). Much of that gain comes from 1997-98.
+- Tree rules in plain words:
+  - Kept (pruned tree): "Rainfed farms are high risk. Irrigated farms are low risk." In training, rainfed rows crossed -10% in 59.5% of cases and irrigated rows in 37.8%. El Niño strength and irrigated share did not survive pruning.
+  - Pruned away (grey in the figure, shown only to explain the method): irrigated farms in provinces under 67.3% irrigated go high risk when peak ONI >= 1.52. Rainfed farms go high risk when peak ONI >= 1.96 or when the province is over 74.1% irrigated. That last split reflects tiny, noisy rainfed bases in mostly irrigated provinces (review: median expected 4,828 t vs 21,348 t), not irrigation harming rainfed rice.
+- Scores on 2023-24 (54 of 117 rows high risk):
+
+  | Model | Recall | Precision | Specificity | Accuracy | Balanced acc. |
+  |---|---|---|---|---|---|
+  | Always low (majority class) | 0.000 | - | 1.000 | 0.538 | 0.500 |
+  | Always high (reference) | 1.000 | 0.462 | 0.000 | 0.462 | 0.500 |
+  | Baseline: own past (>= half high) | 0.481 | 0.500 | 0.587 | 0.538 | 0.534 |
+  | Tree (pruned, the model) | 0.370 | 0.408 | 0.540 | 0.462 | 0.455 |
+  | Tree (grown, depth 3, not used) | 0.667 | 0.480 | 0.381 | 0.513 | 0.524 |
+
+  Confusion matrix, pruned tree (rows predicted, columns actual): low/low 34, low/high 34, high/low 29, high/high 20. Recall by farm type: irrigated 0.000 (0 of 34), rainfed 1.000 (20 of 20).
+- The tree does not beat the baseline on any measure, and its balanced accuracy is below a coin flip (0.455). 2023-24 is the only event since 1991 where irrigated rows crossed -10% more often than rainfed rows (50.0% vs 40.8%, mean loss -10.4% vs -8.2%). A rule that says "rainfed = high" misses every irrigated loss that year. This is single-event noise (D10, D58). It does not mean irrigation failed, and it does not overturn H2, which T tests over all events.
+- The grown tree's higher recall (0.667) must not be used to pick it. Choosing it after seeing 2023-24 would tune to the test set. It flags 64% of rows only because 2023-24's ONI (1.99) crosses both of its strength thresholds, which rest on 2 training events (1997-98, 2015-16). Its accuracy (0.513) still trails always-low (0.538).
+- Figure 5.4a caption: "Decision tree for high-risk dry-season loss (<= -10%), grown to depth 3 on 10 El Niño events. Leave-one-event-out CV keeps only the first split: rainfed farms high risk, irrigated low. Grey parts were pruned away."
+- Warnings: `rpart.plot` was built under R 4.6.2. This is harmless on 4.6.1.
+- Checks: `stopifnot` on the label matching `loss_pct <= -10` (it comes from observed loss, D11), a non-empty test set with 2023-24 absent from training, factor levels low/high (the plot colors depend on it), one CV fold per training event and fold length = training rows, the pruned tree's root holding all training rows, its split count matching the CV-best row, and no missing baseline or prediction.
+- Review (Antigravity Gemini 4 Neon): confirmed no leakage, that the event folds are really used (the CV table is identical across seeds and matches a manual leave-one-event-out loop), and correct metrics and confusion-matrix layout. It found:
+  - The figure rounded the 1.955 split to "2", which visually misrouted 2023-24 (ONI 1.99). Fixed with 3 digits.
+  - The grown tree was drawn in full color. Pruned parts are now grey.
+  - The always-low reference and balanced accuracy were missing. Added.
+  - Two checks were true by construction. They were replaced.
+  - The prune cutoff sat on a CP boundary. It now uses the geometric mean.
+
+  I reran the script. The scores did not change, and I confirmed the 2023-24 irrigated/rainfed flip from the test counts.
+- In plain words: the tree tried to sort province-events into "high risk" (lost 10% or more) and "low risk". Tested event by event, the only rule worth keeping was "rainfed farms are high risk". In 2023-24 that rule backfired, because irrigated farms happened to lose more that year. So the tree did worse than simply assuming each province will repeat its own past. Like the regression in 6.1, it shows that which province crosses the line in a given El Niño cannot be predicted from our inputs.
+- Panel question: "Your tree has 1 split. Isn't that too simple?" Answer: we grew it to 3 levels and let leave-one-event-out validation decide. Every deeper split made predictions on unseen events worse, so they were cut. A small tree that is honest about what the data supports beats a big one that memorizes past events.

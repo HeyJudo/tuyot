@@ -123,7 +123,7 @@ Train on events before 2023. Test on 2023-24 (D10, D34).
 - [x] **6.1 Baseline and regression** | J | `R/21_regression.R` -> `output/figures/5.3*`, `data/processed/model_lm.rds`
   - Null baseline: each province-ecosystem's own mean past loss. Model: `lm(loss_pct ~ oni_peak * ecosystem + irrigated_share)` (D32).
   - Done when: RMSE and MAE on 2023-24 are printed for both the baseline and the regression, the H3 (`oni_peak`) and H4 (`oni_peak:ecosystem`) coefficients are printed with p-values, and a predicted vs actual figure exists. If the regression does not beat the baseline, `MODEL.md` says so. Event losses are also printed without `wet_shock` quarters (D46).
-- [ ] **6.2 Decision tree** | J | `R/22_tree.R` -> `output/figures/5.4*`, `data/processed/model_tree.rds`
+- [x] **6.2 Decision tree** | J | `R/22_tree.R` -> `output/figures/5.4*`, `data/processed/model_tree.rds`
   - `rpart`, depth <= 3, same inputs as 6.1. Rare high-risk cases get extra weight if they are under 15% of rows (D33).
   - Done when: the confusion matrix and recall on 2023-24 are printed, the tree is drawn with `rpart.plot`, and its rules are written in plain words in `MODEL.md`.
 - [ ] **6.3 Top-10 hit rate** | J | `R/23_top10_hit.R`
