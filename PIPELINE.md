@@ -62,3 +62,15 @@ Data steps, one entry per `ROADMAP.md` task. Feeds paper Section 2.
 - Notes for 2.1 and 2.5: total population = poor ÷ incidence, needed for D28's merged parents. Isabela City goes to Basilan and Cotabato City to the Maguindanao parent. Use the Maguindanao parent row or its two children, never both, so nothing is double counted. These are survey estimates, so small provinces carry sampling error.
 - In plain words: for each province, PSA tells us what share of people are poor and how many poor people there are. We use it only to decide who should get help first, not to predict rice loss. Our national number matches PSA's official 15.5%.
 - Panel question: "Why 2023 poverty for a 2026-27 forecast?" Answer: 2023 is PSA's latest full-year provincial estimate. Poverty changes slowly and only ranks vulnerability (D08), so the latest year is the right one.
+
+### 1.6 PSA per-capita rice consumption
+- Script: `R/06_extract_consumption.R`
+- Input -> output: PSA OpenSTAT `1E/FD` table `0011E5EPCC1` (Survey of Food Demand, annual per capita consumption), PSA update of 2026-07-27 -> `data/raw/rice_consumption.csv` (34 KB)
+- What it does: pulls rice consumption per person for every geolocation and all 5 survey periods, all barangays. It also reads the unit from the table's PX metadata and saves it as a column.
+- Decisions: D36 (people-fed formula), D43 (value 109.874 kg). The sibling table `0011E5EPCC0` stops at 2012, so this one is used.
+- Rows: 550 API rows -> 550 (110 geolocations x 5 periods). Missing key values: 0. Duplicate keys: 0. Non-numeric values: 43 (`.`, old region groupings and some cities).
+- Checks: `stopifnot` on one unit containing "kilogram", commodity "Rice", 5 periods per geolocation, 0 duplicates, latest national value between 60 and 200.
+- Values: national 104.273 (1995), 105.768 (1999-2000), 119.080 (2008-2009), 114.265 (2012), 109.874 (2015-2016). Unit (PSA): kilograms per person per year, rice as eaten (milled).
+- Reliability: PSA is the official source. The 2012 and 2015-2016 values match figures quoted in the press from PSA's survey. Limits: the survey is about 10 years old, and it excludes leftovers and waste. PSA's supply-based figure (Supply Utilization Accounts) is higher, about 119 kg, because it counts all rice available, not only rice eaten.
+- In plain words: this is how much rice an average Filipino eats in a year, about 110 kg, from a PSA household survey. We use it to turn lost tonnes of rice into the number of people that rice would have fed for a year.
+- Panel question: "Why a 2015-2016 number?" Answer: it is the latest in PSA's survey table. Eating habits change slowly. A newer supply-based figure (about 119 kg) would lower people fed by about 8%, which does not change which provinces rank first.
