@@ -181,3 +181,73 @@ This file explains every statistics and model step, one entry per task in `ROADM
   I reran the script and got the reviewer's numbers for all of these.
 - In plain words: we repeated the 2023-24 test 11 times, hiding a different El Niño each time. Neither the regression nor the tree beat the simplest guess, "rainfed farms lose X%, irrigated farms lose Y%". So 2023-24 was not bad luck. Our inputs really cannot say which province gets hit in a given event. But a province's own history does sort high-risk from low-risk better than chance in every event. That signal is real but noisy, which is exactly what the 6.5 mixed model is built to handle.
 - Panel question: "Why test on 11 events when you already had a 2023-24 test?" Answer: one event gives one noisy score. If 2023-24 had been unusual, we could have blamed it. Hiding each event in turn gives 11 scores. They agree with 2023-24: neither model beats a two-number guess by farm type.
+
+### 6.5 Typical province loss (mixed model)
+- Script: `R/25_mixed_model.R` (runs about 4 minutes)
+- Input -> output: `data/processed/layer2.csv` -> `data/processed/province_typical_loss.csv` (one row per province x farm type), `data/processed/model_mixed.rds` (both models plus the covariance of typical losses, for 7.1)
+- What it does: estimates each province's typical El Niño dry-season loss, with an 80% interval and a tier, using one mixed model per farm type. It then tests whether those estimates beat simpler guesses on events the model never saw.
+- Decisions: D58 (main question, mixed model, validation plan), D19 (challenger must win on validation), D66 (new: one model per farm type, 11-event main fit, exact intervals, tier rule, next-event range), D67 (new, proposed: how 7.1 handles ONI scenarios now that ONI lost validation). No new package (`lme4` and `Matrix` were already installed).
+- Rows: Layer 2 1,376 -> 1,267 without 1987-88 (754 irrigated, 513 rainfed), 11 events, 69 provinces, 17 regions. Output 118 province x farm type rows (69 irrigated, 49 rainfed), 0 missing. LOEO scores all 1,267 rows. Forward-only holds out 926 and scores 923.
+- How it works: each farm type gets `loss_pct ~ 1 + (1 | region/province) + (1 | event_id)`. Each event gets its own shift, since some El Niños hit everyone harder. Each region and province gets its own typical level. A province's typical loss is its own average pulled toward its region's average, more strongly when its record is noisy (partial pooling). Shrinkage: the spread of province averages drops from 9.89 to 5.46 points for irrigated and from 18.08 to 11.84 for rainfed.
+- Fitted spreads (SD, loss % points): irrigated province 4.34, region 5.62, event 6.23, residual 23.18. Rainfed 8.92, 11.42, 12.88, 35.14. National typical loss: irrigated -5.82% (SE 2.54), rainfed -18.78% (SE 5.26). Neither fit is singular.
+- Validation, leave-one-event-out (11 events, loss % points):
+
+  | Guess | RMSE mean | RMSE median | MAE mean | Irrigated RMSE | Rainfed RMSE | Events beating farm-type mean |
+  |---|---|---|---|---|---|---|
+  | Predict 0 | 32.0 | 25.5 | 22.2 | 25.5 | 43.3 | 3 |
+  | Farm-type mean | 30.1 | 25.0 | 20.4 | 25.1 | 40.2 | - |
+  | Region mean | 29.6 | 24.6 | 20.1 | 24.7 | 39.3 | 9 |
+  | Province mean | 30.2 | 26.4 | 20.4 | 25.2 | 39.7 | 7 |
+  | Mixed model | 29.2 | 23.7 | 19.6 | 24.6 | 38.9 | 10 |
+  | Challenger (+ ONI) | 29.5 | 25.4 | 20.2 | 24.4 | 39.1 | 9 |
+
+  Forward-only (8 events, each predicted from earlier events only), mean RMSE: predict 0 27.9, farm-type mean 26.9, region 27.5, province 29.7, mixed model 26.6, challenger 27.9. The mixed model beats the farm-type mean in 6 of 8. It is the best guess on every summary in both runs. Its only LOEO loss to the farm-type mean is 2023-24 (23.4 vs 21.1). The gain is small (about 1 point on about 29), so this is better typical estimates, not forecast skill.
+- The ONI challenger is rejected (LOEO 29.5 vs 29.2, forward-only 27.9 vs 26.6). Its worst event is 2015-16 (29.0 vs 21.6), where the record ONI predicted far more loss than happened. The 6.5 typical loss therefore has no El Niño strength term. See D67 for what 7.1 should do.
+- 80% next-event range (typical ± the 80th percentile of past misses): coverage in LOEO is 77.5% (irrigated 77.5%, rainfed 77.6%), forward-only 84.5%. By event: severe or unusual events fall outside more often (1997-98 50%, 1991-92 57%, 2019-20 68%), and mild ones fall inside more often (2018-19 92%). The range is right on average but too narrow for a 1997-98-type year. Half-ranges are 21.3 points (irrigated) and 38.6 (rainfed).
+- Split-half reliability (rank r of province estimates between two halves of the events, within farm type):
+  - Early 5 vs late 6 events: mixed model irrigated 0.219, rainfed 0.679. Raw means 0.106 and 0.590. Regions 0.385 and 0.613.
+  - 200 random 5/6 splits: mixed model irrigated 0.421 (10-90%: 0.237 to 0.595), rainfed 0.460 (0.339 to 0.614). Raw means 0.319 and 0.429. Regions 0.444 and 0.503. No half came out flat.
+
+  Pooling makes the province ranking more repeatable than raw averages, but only moderately. That is why provinces are shown in tiers, not as an exact rank (D58). One of the 401 split-half fits (a 5-event half) printed a convergence warning (degenerate Hessian). The final models are unaffected.
+- Tiers (80% interval of the gap to the national typical loss of the same farm type):
+  - Irrigated: 4 likely high, 8 likely low, 57 uncertain. Rainfed: 7 likely high, 9 likely low, 33 uncertain.
+  - Likely high, irrigated: Bohol -13.0% (80%: -19.6 to -6.5), Iloilo -12.6, South Cotabato -12.3, Cotabato -11.9.
+  - Likely high, rainfed: Cotabato -42.0% (-53.2 to -30.7), Bukidnon -41.4, Sultan Kudarat -40.8, South Cotabato -39.0, Zamboanga del Norte -34.7, Lanao del Norte -34.1, Bohol -32.8.
+  - Likely low: the Eastern Visayas provinces (Samar, Leyte, Southern Leyte, Eastern Samar, Northern Samar), Caraga (Agusan del Sur, Surigao del Norte, Surigao del Sur), plus rainfed Aurora and Capiz.
+- Regions (typical loss, 80% interval):
+  - Rainfed worst: SOCCSKSARGEN -36.9% (-46.8 to -27.0), Northern Mindanao -33.3, Central Visayas -27.5, Zamboanga Peninsula -26.3, Cagayan Valley -23.3.
+  - Irrigated worst: Central Visayas -10.9% (-16.7 to -5.1), SOCCSKSARGEN -10.4, Zamboanga Peninsula -9.8, Western Visayas -9.3.
+  - Best in both farm types: Eastern Visayas (+7.8% irrigated, -1.5% rainfed) and Caraga.
+  - Region estimates sit next to the raw tonne-weighted loss in the script output. They agree in order.
+- 2023-24 retrospective case study (estimates from the 10 earlier events, matching the LOEO fold exactly):
+  - Rank r between typical loss and the actual 2023-24 loss: irrigated 0.238, rainfed -0.079.
+  - Irrigated tiers lined up with what happened: likely high lost -15.6% on average, uncertain -10.7%, likely low -6.3%.
+  - Rainfed tiers did not: likely high -9.9%, likely low -8.6%, uncertain -7.7%.
+  - 2023-24 was the event where irrigated farms lost more than rainfed ones (6.2 note), so one event cannot confirm or reject the rainfed tiers.
+- Sensitivity:
+  - Without all three D60 less-certain events (9 events): 112 of 118 rows keep their tier, and rank r is 0.935 (irrigated) and 0.932 (rainfed).
+  - With 1987-88 added (12 events): rank r is 0.923 and 0.825, but 10 of 11 likely-high rows become uncertain. The LOEO edge over the farm-type mean also disappears (37.1 vs 37.1).
+  - This is because 1987-88's flat-edge baseline shows fake gains of +150% to +600% in exactly the SOCCSKSARGEN and Bukidnon rainfed series. The tiers depend on keeping that artifact out, which D54 and D60 already justify. The paper must say so.
+- For 7.1:
+  - `province_typical_loss.csv` has `typical_pct` and its 80% interval (`typical_lo80`, `typical_hi80`), the next-event range (`next_lo80`, `next_hi80`), the raw mean beside it, `region_pct`, `national_pct` and `tier`.
+  - National intervals must come from `model_mixed.rds` (each farm type's covariance of typical losses, w'Sw), not from summing province intervals, which would be about 2.6x too wide (review).
+  - The headline is the typical loss with its interval. The next-event range is the "one bad year" spread.
+- Checks: `stopifnot` on:
+  - no missing key columns, `expected_t > 0`, unique keys, one region per province;
+  - every LOEO row scored, forward-only training sets holding only earlier events, one ONI per held-out event, no missing guesses;
+  - typical losses equal to `lme4`'s own predictions;
+  - non-singular final models;
+  - the 2023-24 case study matching the LOEO fold;
+  - the output having one row per province x farm type with no missing values.
+- Warnings: `lme4` was built under R 4.6.2 (harmless). One split-half fit printed a convergence warning (above).
+- Review (Antigravity Gemini 4 Neon): confirmed no leakage in any fold or split. It reproduced the output byte for byte and found:
+  - The shared model let rainfed swings move irrigated estimates and forced the same provinces into both tier lists. Fixed with one model per farm type (D66).
+  - Intervals ignored covariances (about 30% too wide). The tier test also double-counted the national SE. Fixed with the exact covariance and the gap SE.
+  - The normal next-event range over-covered (87.6%). Replaced with the empirical range (77.5%).
+  - 7.1 cannot sum province intervals, and its ONI scenarios conflict with a rejected ONI term. Fixed with `model_mixed.rds` and D67.
+  - The split-half comparison was not like for like, and its comment on flat halves was wrong. Fixed: per farm type, with the comment corrected.
+  - Two checks were true by construction. They were replaced.
+
+  I reran the script and got the reviewer's numbers: LOEO 29.24, 10 of 11, coverage 77.5%, and the same tiers.
+- In plain words: for each province we estimated how much rice its irrigated and rainfed farms typically lose in an El Niño dry season, with a range. Noisy provinces are pulled toward their region's average, which makes the estimates more stable than raw averages and slightly more accurate on events the model never saw. Rainfed farms in SOCCSKSARGEN, Northern Mindanao, Zamboanga del Norte and Bohol typically lose 33-42%, against 19% nationally. Eastern Visayas and Caraga typically lose least. The estimates say who usually loses most. They do not say who will lose most next time.
+- Panel question: "Why not just average each province's past losses?" Answer: with 11 events, a province's own average swings a lot. A province's ranking from one half of the events agrees only weakly with the other half (r 0.32 irrigated). The mixed model blends each province with its region, which makes the ranking more repeatable (r 0.42) and gives lower error on events it never saw (29.2 vs 30.2).
