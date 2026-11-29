@@ -87,3 +87,28 @@ Data steps, one entry per `ROADMAP.md` task. Feeds paper Section 2.
 - Warning: "package 'terra' was built under R version 4.6.2". Harmless patch difference (see 0.1).
 - In plain words: we downloaded monthly rainfall maps of the Philippines on a 5 km grid, from Jan 1987 to Feb 2025. Each map shows how many millimeters of rain fell on land. In past El Niño dry seasons, rain dropped 40-70% below normal, which is the drought that hurts rainfed rice.
 - Panel question: "Why trust satellite rainfall instead of PAGASA stations?" Answer: CHIRPS blends PAGASA station data with satellite estimates, so it covers every province, including those with no station. Its long-term average is within 3% of the World Bank figure for the Philippines.
+
+### 2.1 Province crosswalk
+- Script: `R/07_crosswalk.R`
+- Input -> output: `data/raw/psa_production.csv`, `data/raw/boundaries/` (18 files), `data/raw/poverty_2023.csv` -> `data/processed/province_crosswalk.csv` (269 rows, 73 parents)
+- What it does: gives every PSA palay row, boundary shape and poverty row its 1987 parent province, region and a `rule` that says why. `code` is each source's own key (PSA `geo_code`, boundary `adm2_psgc`, poverty `geo_code`).
+- Decisions: D12 (split list), D42 (Negros, dropped city rows, BARMM residual), D48 (names, region, cities, Maguindanao in poverty).
+- Rows: PSA 109 geolocations -> 92 kept (91 level-4 rows + BARMM region row). Boundaries 88. Poverty 108 -> 89 area rows. Crosswalk 269 = 92 + 88 + 89. Missing `parent` and `region`: 12 each, all by design (4 all-`..` PSA rows, 4 NCR shapes, 4 NCR poverty rows). 0 duplicate source x code rows.
+- Rules (rows): PSA self 71, split 11, city 2, nir_2024 3, drop_all_na 4, barmm_residual_2023 1. Boundary self 71, split 11, city 1 (Isabela City), barmm_sga 1, NCR 4. Poverty self 72, split 9, city 2 (Isabela City, Cotabato City), child_of_parent_row 2 (Maguindanao del Norte/Sur), NCR 4.
+- Merged parents (PSA codes): Kalinga-Apayao 3+6, Iloilo 51+52, Leyte 65+67, South Cotabato 92+93, Davao del Norte 84+85, Davao del Sur 86+87+89, Zamboanga del Sur 74+75+76, Surigao del Norte 98+99, Maguindanao 105+106, Cotabato 91+102 (residual), Negros Occidental 53+55, Negros Oriental 62+56, Siquijor 63+57.
+- Checks: `stopifnot` on 0 unmatched names, 0 names mapped outside the parent list, all 11 D12 split rows found in PSA and boundaries and mapped to the right parent (poverty: 11, also right), every parent present in all 3 sources, exactly the 4 D42 b drop codes, 3 NIR rows, 73 parents.
+- In plain words: provinces got split and renamed since 1987, and each source spells them its own way. This table is the translator. It says which of today's 73 1987-era provinces every row and every map shape belongs to, so later steps can add the pieces back together.
+- Panel question: "Why merge new provinces back into old ones instead of keeping 82?" Answer: a province like Davao de Oro has no harvest record before 1998, so it has no normal to compare El Niño against. Merging into the 1987 parent keeps one unbroken 1987-2025 series per province (D12).
+
+### 2.3 Quarterly ONI
+- Script: `R/09_oni_quarterly.R`
+- Input -> output: `data/raw/oni.ascii.txt` -> `data/processed/oni_quarterly.csv` (156 rows: `year, quarter, oni_lag, enso_phase`)
+- What it does: treats each 3-month ONI season as the value of its middle month, then sets each quarter's `oni_lag` to the mean of the 6 months in the 2 quarters before it and labels the phase.
+- Decisions: D25 (lag and ±0.5 thresholds), D05 (why lag), D49 (middle-month convention).
+- Rows: 921 monthly values -> 308 lagged quarters -> 156 after the 1987-2025 filter. Every value uses exactly 6 months. Missing: `oni_lag` 0, `enso_phase` 0.
+- Phases: El Nino 41, La Nina 40, Neutral 75. El Nino quarters by quarter of the year: Q1 12, Q2 14, Q3 8, Q4 7. More in Q1-Q2 because the lag pushes Nov-Jan peaks into the next dry season.
+- Spot check: 2024 Q1 `oni_lag` = 1.5633 = mean(1.00, 1.25, 1.50, 1.74, 1.90, 1.99) for Jul-Dec 2023. Highest: 2016 Q2 2.29, 2016 Q1 2.09, 1998 Q2 2.08, 1998 Q1 2.04, 2024 Q2 1.70.
+- Checks: `stopifnot` on 156 rows, 0 duplicate year-quarters, 6 months behind every value, no NA, spot check within 0.01.
+- Note for 4.1 and 7.1: `oni_lag` is a 6-month mean, so its peaks (max 2.29) sit below seasonal ONI peaks (2.59 in 2015-16). The D35 scenarios (2.4, 2.6, 3.0) are on the seasonal scale. 4.1 must compute `oni_peak` from seasonal ONI, or the scenarios would be compared with a smaller number.
+- In plain words: rice harvested in Jan-Mar was planted and grown in the months before, so we measure El Niño by how hot the Pacific was in the 6 months before each harvest quarter. A quarter is El Niño when that average is at least 0.5 °C above normal, NOAA's own line.
+- Panel question: "Why not use the ONI of the same quarter?" Answer: damage shows up at harvest, months after the dry spell. El Niño peaks in Nov-Jan and the losses land in the Jan-Jun harvests, so a 2-quarter lag lines the cause up with the effect (D05).

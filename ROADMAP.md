@@ -62,13 +62,13 @@ All outputs go to `data/raw/`. Never edited by hand.
 
 All outputs go to `data/processed/`.
 
-- [ ] **2.1 Province crosswalk** | J | `R/07_crosswalk.R` -> `data/processed/province_crosswalk.csv`
+- [x] **2.1 Province crosswalk** | J | `R/07_crosswalk.R` -> `data/processed/province_crosswalk.csv`
   - Maps every PSA name, boundary PSGC code and poverty name to its 1987 parent province (D12).
   - Done when: every PSA province maps to exactly one parent, 0 unmatched names in any source, and every province in the D12 split list maps to its parent. Unmatched names print if any exist.
 - [ ] **2.2 Clean PSA** | J | `R/08_clean_psa.R` -> `data/processed/psa_clean.csv`, `data/processed/dropped_series.csv`
   - Long format. `..` becomes NA (no imputation). Splits are summed into parents. Regions, the national total and NCR are dropped. The small-series filter is applied (D23).
   - Done when: 0 duplicate province-year-quarter-ecosystem keys, 0 negative values, `yield_t_ha = production_t / area_ha` where area > 0, and the dropped series are printed with their median quarterly tonnes.
-- [ ] **2.3 Quarterly ONI** | J | `R/09_oni_quarterly.R` -> `data/processed/oni_quarterly.csv`
+- [x] **2.3 Quarterly ONI** | J | `R/09_oni_quarterly.R` -> `data/processed/oni_quarterly.csv`
   - `oni_lag` = mean of the 6 monthly ONI values from the 2 previous quarters. Phase is El Niño at >= 0.5, La Niña at <= -0.5, neutral otherwise (D25).
   - Done when: one row per year-quarter 1987-2025, counts per phase printed, and the spot check passes: 2024 Q1 `oni_lag` is about 1.56 (`stopifnot` within 0.01).
 - [ ] **2.4 Province rainfall** | J | `R/10_rain_province.R` -> `data/processed/rain_quarterly.csv`, `data/processed/boundaries_1987.geojson`

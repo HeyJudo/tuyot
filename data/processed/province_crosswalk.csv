@@ -1,0 +1,270 @@
+source,code,label,name,parent,region,rule
+boundary,1400100000,Abra,abra,Abra,CORDILLERA ADMINISTRATIVE REGION (CAR),self
+boundary,1600200000,Agusan del Norte,agusan del norte,Agusan del Norte,REGION XIII (CARAGA),self
+boundary,1600300000,Agusan del Sur,agusan del sur,Agusan del Sur,REGION XIII (CARAGA),self
+boundary,600400000,Aklan,aklan,Aklan,REGION VI (WESTERN VISAYAS),self
+boundary,500500000,Albay,albay,Albay,REGION V (BICOL REGION),self
+boundary,600600000,Antique,antique,Antique,REGION VI (WESTERN VISAYAS),self
+boundary,307700000,Aurora,aurora,Aurora,REGION III (CENTRAL LUZON),self
+boundary,990100000,City of Isabela (Not a Province),city of isabela,Basilan,BANGSAMORO AUTONOMOUS REGION IN MUSLIM MINDANAO (BARMM),city
+boundary,1900700000,Basilan,basilan,Basilan,BANGSAMORO AUTONOMOUS REGION IN MUSLIM MINDANAO (BARMM),self
+boundary,300800000,Bataan,bataan,Bataan,REGION III (CENTRAL LUZON),self
+boundary,200900000,Batanes,batanes,Batanes,REGION II (CAGAYAN VALLEY),self
+boundary,401000000,Batangas,batangas,Batangas,REGION IV-A (CALABARZON),self
+boundary,1401100000,Benguet,benguet,Benguet,CORDILLERA ADMINISTRATIVE REGION (CAR),self
+boundary,701200000,Bohol,bohol,Bohol,REGION VII (CENTRAL VISAYAS),self
+boundary,1001300000,Bukidnon,bukidnon,Bukidnon,REGION X (NORTHERN MINDANAO),self
+boundary,301400000,Bulacan,bulacan,Bulacan,REGION III (CENTRAL LUZON),self
+boundary,201500000,Cagayan,cagayan,Cagayan,REGION II (CAGAYAN VALLEY),self
+boundary,501600000,Camarines Norte,camarines norte,Camarines Norte,REGION V (BICOL REGION),self
+boundary,501700000,Camarines Sur,camarines sur,Camarines Sur,REGION V (BICOL REGION),self
+boundary,1001800000,Camiguin,camiguin,Camiguin,REGION X (NORTHERN MINDANAO),self
+boundary,601900000,Capiz,capiz,Capiz,REGION VI (WESTERN VISAYAS),self
+boundary,502000000,Catanduanes,catanduanes,Catanduanes,REGION V (BICOL REGION),self
+boundary,402100000,Cavite,cavite,Cavite,REGION IV-A (CALABARZON),self
+boundary,702200000,Cebu,cebu,Cebu,REGION VII (CENTRAL VISAYAS),self
+boundary,1204700000,Cotabato,cotabato,Cotabato,REGION XII (SOCCSKSARGEN),self
+boundary,1999900000,Special Geographic Area,special geographic area,Cotabato,REGION XII (SOCCSKSARGEN),barmm_sga
+boundary,1102500000,Davao Oriental,davao oriental,Davao Oriental,REGION XI (DAVAO REGION),self
+boundary,1102300000,Davao del Norte,davao del norte,Davao del Norte,REGION XI (DAVAO REGION),self
+boundary,1108200000,Davao de Oro,davao de oro,Davao del Norte,REGION XI (DAVAO REGION),split
+boundary,1102400000,Davao del Sur,davao del sur,Davao del Sur,REGION XI (DAVAO REGION),self
+boundary,1108600000,Davao Occidental,davao occidental,Davao del Sur,REGION XI (DAVAO REGION),split
+boundary,802600000,Eastern Samar,eastern samar,Eastern Samar,REGION VIII (EASTERN VISAYAS),self
+boundary,1402700000,Ifugao,ifugao,Ifugao,CORDILLERA ADMINISTRATIVE REGION (CAR),self
+boundary,102800000,Ilocos Norte,ilocos norte,Ilocos Norte,REGION I (ILOCOS REGION),self
+boundary,102900000,Ilocos Sur,ilocos sur,Ilocos Sur,REGION I (ILOCOS REGION),self
+boundary,603000000,Iloilo,iloilo,Iloilo,REGION VI (WESTERN VISAYAS),self
+boundary,607900000,Guimaras,guimaras,Iloilo,REGION VI (WESTERN VISAYAS),split
+boundary,203100000,Isabela,isabela,Isabela,REGION II (CAGAYAN VALLEY),self
+boundary,1403200000,Kalinga,kalinga,Kalinga-Apayao,CORDILLERA ADMINISTRATIVE REGION (CAR),split
+boundary,1408100000,Apayao,apayao,Kalinga-Apayao,CORDILLERA ADMINISTRATIVE REGION (CAR),split
+boundary,103300000,La Union,la union,La Union,REGION I (ILOCOS REGION),self
+boundary,403400000,Laguna,laguna,Laguna,REGION IV-A (CALABARZON),self
+boundary,1003500000,Lanao del Norte,lanao del norte,Lanao del Norte,REGION X (NORTHERN MINDANAO),self
+boundary,1903600000,Lanao del Sur,lanao del sur,Lanao del Sur,BANGSAMORO AUTONOMOUS REGION IN MUSLIM MINDANAO (BARMM),self
+boundary,803700000,Leyte,leyte,Leyte,REGION VIII (EASTERN VISAYAS),self
+boundary,807800000,Biliran,biliran,Leyte,REGION VIII (EASTERN VISAYAS),split
+boundary,1908700000,Maguindanao del Norte,maguindanao del norte,Maguindanao,BANGSAMORO AUTONOMOUS REGION IN MUSLIM MINDANAO (BARMM),split
+boundary,1908800000,Maguindanao del Sur,maguindanao del sur,Maguindanao,BANGSAMORO AUTONOMOUS REGION IN MUSLIM MINDANAO (BARMM),split
+boundary,1704000000,Marinduque,marinduque,Marinduque,MIMAROPA REGION,self
+boundary,504100000,Masbate,masbate,Masbate,REGION V (BICOL REGION),self
+boundary,1004200000,Misamis Occidental,misamis occidental,Misamis Occidental,REGION X (NORTHERN MINDANAO),self
+boundary,1004300000,Misamis Oriental,misamis oriental,Misamis Oriental,REGION X (NORTHERN MINDANAO),self
+boundary,1404400000,Mountain Province,mountain province,Mountain Province,CORDILLERA ADMINISTRATIVE REGION (CAR),self
+boundary,1804500000,Negros Occidental,negros occidental,Negros Occidental,NEGROS ISLAND REGION,self
+boundary,1804600000,Negros Oriental,negros oriental,Negros Oriental,NEGROS ISLAND REGION,self
+boundary,804800000,Northern Samar,northern samar,Northern Samar,REGION VIII (EASTERN VISAYAS),self
+boundary,304900000,Nueva Ecija,nueva ecija,Nueva Ecija,REGION III (CENTRAL LUZON),self
+boundary,205000000,Nueva Vizcaya,nueva vizcaya,Nueva Vizcaya,REGION II (CAGAYAN VALLEY),self
+boundary,1705100000,Occidental Mindoro,occidental mindoro,Occidental Mindoro,MIMAROPA REGION,self
+boundary,1705200000,Oriental Mindoro,oriental mindoro,Oriental Mindoro,MIMAROPA REGION,self
+boundary,1705300000,Palawan,palawan,Palawan,MIMAROPA REGION,self
+boundary,305400000,Pampanga,pampanga,Pampanga,REGION III (CENTRAL LUZON),self
+boundary,105500000,Pangasinan,pangasinan,Pangasinan,REGION I (ILOCOS REGION),self
+boundary,405600000,Quezon,quezon,Quezon,REGION IV-A (CALABARZON),self
+boundary,205700000,Quirino,quirino,Quirino,REGION II (CAGAYAN VALLEY),self
+boundary,405800000,Rizal,rizal,Rizal,REGION IV-A (CALABARZON),self
+boundary,1705900000,Romblon,romblon,Romblon,MIMAROPA REGION,self
+boundary,806000000,Samar,samar,Samar,REGION VIII (EASTERN VISAYAS),self
+boundary,1806100000,Siquijor,siquijor,Siquijor,NEGROS ISLAND REGION,self
+boundary,506200000,Sorsogon,sorsogon,Sorsogon,REGION V (BICOL REGION),self
+boundary,1206300000,South Cotabato,south cotabato,South Cotabato,REGION XII (SOCCSKSARGEN),self
+boundary,1208000000,Sarangani,sarangani,South Cotabato,REGION XII (SOCCSKSARGEN),split
+boundary,806400000,Southern Leyte,southern leyte,Southern Leyte,REGION VIII (EASTERN VISAYAS),self
+boundary,1206500000,Sultan Kudarat,sultan kudarat,Sultan Kudarat,REGION XII (SOCCSKSARGEN),self
+boundary,906600000,Sulu,sulu,Sulu,BANGSAMORO AUTONOMOUS REGION IN MUSLIM MINDANAO (BARMM),self
+boundary,1606700000,Surigao del Norte,surigao del norte,Surigao del Norte,REGION XIII (CARAGA),self
+boundary,1608500000,Dinagat Islands,dinagat islands,Surigao del Norte,REGION XIII (CARAGA),split
+boundary,1606800000,Surigao del Sur,surigao del sur,Surigao del Sur,REGION XIII (CARAGA),self
+boundary,306900000,Tarlac,tarlac,Tarlac,REGION III (CENTRAL LUZON),self
+boundary,1907000000,Tawi-Tawi,tawi-tawi,Tawi-tawi,BANGSAMORO AUTONOMOUS REGION IN MUSLIM MINDANAO (BARMM),self
+boundary,307100000,Zambales,zambales,Zambales,REGION III (CENTRAL LUZON),self
+boundary,907200000,Zamboanga del Norte,zamboanga del norte,Zamboanga del Norte,REGION IX (ZAMBOANGA PENINSULA),self
+boundary,907300000,Zamboanga del Sur,zamboanga del sur,Zamboanga del Sur,REGION IX (ZAMBOANGA PENINSULA),self
+boundary,908300000,Zamboanga Sibugay,zamboanga sibugay,Zamboanga del Sur,REGION IX (ZAMBOANGA PENINSULA),split
+boundary,1303900000,"NCR, City of Manila, First District (Not a Province)","ncr, city of manila, first district",NA,NA,ncr_out_of_scope
+boundary,1307400000,"NCR, Second District (Not a Province)","ncr, second district",NA,NA,ncr_out_of_scope
+boundary,1307500000,"NCR, Third District (Not a Province)","ncr, third district",NA,NA,ncr_out_of_scope
+boundary,1307600000,"NCR, Fourth District (Not a Province)","ncr, fourth district",NA,NA,ncr_out_of_scope
+poverty,7,"....Abra 2/, c/",abra,Abra,CORDILLERA ADMINISTRATIVE REGION (CAR),self
+poverty,94,"....Agusan del Norte 1/, 2/, 3/",agusan del norte,Agusan del Norte,REGION XIII (CARAGA),self
+poverty,95,....Agusan del Sur 2/,agusan del sur,Agusan del Sur,REGION XIII (CARAGA),self
+poverty,52,"....Aklan 1/, 2/, 3/, a/, b/, c/",aklan,Aklan,REGION VI (WESTERN VISAYAS),self
+poverty,45,....Albay,albay,Albay,REGION V (BICOL REGION),self
+poverty,53,"....Antique a/, c/",antique,Antique,REGION VI (WESTERN VISAYAS),self
+poverty,25,"....Aurora 2/, a/, b/, c/",aurora,Aurora,REGION III (CENTRAL LUZON),self
+poverty,75,"....Isabela City 1/, 3/, b/, c/",isabela city,Basilan,BANGSAMORO AUTONOMOUS REGION IN MUSLIM MINDANAO (BARMM),city
+poverty,100,"....Basilan 1/, 3/",basilan,Basilan,BANGSAMORO AUTONOMOUS REGION IN MUSLIM MINDANAO (BARMM),self
+poverty,26,"....Bataan 1/, a/, b/, c/",bataan,Bataan,REGION III (CENTRAL LUZON),self
+poverty,19,"....Batanes 1/, 3/, a/, b/, c/",batanes,Batanes,REGION II (CAGAYAN VALLEY),self
+poverty,33,"....Batangas 1/, 3/, a/, b/, c/",batangas,Batangas,REGION IV-A (CALABARZON),self
+poverty,9,"....Benguet a/, b/, c/",benguet,Benguet,CORDILLERA ADMINISTRATIVE REGION (CAR),self
+poverty,62,....Bohol c/,bohol,Bohol,REGION VII (CENTRAL VISAYAS),self
+poverty,77,....Bukidnon,bukidnon,Bukidnon,REGION X (NORTHERN MINDANAO),self
+poverty,27,"....Bulacan 1/, 3/, a/, b/, c/",bulacan,Bulacan,REGION III (CENTRAL LUZON),self
+poverty,20,"....Cagayan 1/, 3/, b/, c/",cagayan,Cagayan,REGION II (CAGAYAN VALLEY),self
+poverty,46,"....Camarines Norte 1/, 3/",camarines norte,Camarines Norte,REGION V (BICOL REGION),self
+poverty,47,"....Camarines Sur 1/, 2/",camarines sur,Camarines Sur,REGION V (BICOL REGION),self
+poverty,78,"....Camiguin 2/, 3/, c/",camiguin,Camiguin,REGION X (NORTHERN MINDANAO),self
+poverty,54,"....Capiz 3/, a/, b/, c/",capiz,Capiz,REGION VI (WESTERN VISAYAS),self
+poverty,48,"....Catanduanes 2/, 3/",catanduanes,Catanduanes,REGION V (BICOL REGION),self
+poverty,34,"....Cavite 1/, a/, b/, c/",cavite,Cavite,REGION IV-A (CALABARZON),self
+poverty,63,"....Cebu 1/, 2/",cebu,Cebu,REGION VII (CENTRAL VISAYAS),self
+poverty,89,....Cotabato c/,cotabato,Cotabato,REGION XII (SOCCSKSARGEN),self
+poverty,85,"....Davao Oriental 1/, 2/",davao oriental,Davao Oriental,REGION XI (DAVAO REGION),self
+poverty,83,"....Davao del Norte a/, b/, c/",davao del norte,Davao del Norte,REGION XI (DAVAO REGION),self
+poverty,86,"....Davao de Oro 2/, 3/, c/",davao de oro,Davao del Norte,REGION XI (DAVAO REGION),split
+poverty,84,"....Davao del Sur a/, b/, c/",davao del sur,Davao del Sur,REGION XI (DAVAO REGION),self
+poverty,87,"....Davao Occidental 2/, 3/, c/",davao occidental,Davao del Sur,REGION XI (DAVAO REGION),split
+poverty,66,"....Eastern Samar 1/, 3/",eastern samar,Eastern Samar,REGION VIII (EASTERN VISAYAS),self
+poverty,10,"....Ifugao 1/, 3/, a/, b/, c/",ifugao,Ifugao,CORDILLERA ADMINISTRATIVE REGION (CAR),self
+poverty,14,"....Ilocos Norte 2/, 3/, a/, b/, c/",ilocos norte,Ilocos Norte,REGION I (ILOCOS REGION),self
+poverty,15,"....Ilocos Sur 1/, 2/, a/, b/, c/",ilocos sur,Ilocos Sur,REGION I (ILOCOS REGION),self
+poverty,55,"....Guimaras a/, b/, c/",guimaras,Iloilo,REGION VI (WESTERN VISAYAS),split
+poverty,56,....Iloilo b/,iloilo,Iloilo,REGION VI (WESTERN VISAYAS),self
+poverty,21,"....Isabela 2/, 3/, a/, c/",isabela,Isabela,REGION II (CAGAYAN VALLEY),self
+poverty,8,"....Apayao 1/, 3/, a/, b/, c/",apayao,Kalinga-Apayao,CORDILLERA ADMINISTRATIVE REGION (CAR),split
+poverty,11,"....Kalinga 2/, 3/, a/, b/, c/",kalinga,Kalinga-Apayao,CORDILLERA ADMINISTRATIVE REGION (CAR),split
+poverty,16,"....La Union 1/, 3/, a/, b/, c/",la union,La Union,REGION I (ILOCOS REGION),self
+poverty,35,"....Laguna 1/, 3/, a/, b/, c/",laguna,Laguna,REGION IV-A (CALABARZON),self
+poverty,79,"....Lanao del Norte 1/, 3/",lanao del norte,Lanao del Norte,REGION X (NORTHERN MINDANAO),self
+poverty,101,"....Lanao del Sur 1/, 2/, 3/",lanao del sur,Lanao del Sur,BANGSAMORO AUTONOMOUS REGION IN MUSLIM MINDANAO (BARMM),self
+poverty,65,"....Biliran 1/, 2/, 3/, c/",biliran,Leyte,REGION VIII (EASTERN VISAYAS),split
+poverty,67,....Leyte,leyte,Leyte,REGION VIII (EASTERN VISAYAS),self
+poverty,102,....Maguindanao 1/,maguindanao,Maguindanao,BANGSAMORO AUTONOMOUS REGION IN MUSLIM MINDANAO (BARMM),self
+poverty,103,......Maguindanao del Norte,maguindanao del norte,Maguindanao,BANGSAMORO AUTONOMOUS REGION IN MUSLIM MINDANAO (BARMM),child_of_parent_row
+poverty,104,......Maguindanao del Sur,maguindanao del sur,Maguindanao,BANGSAMORO AUTONOMOUS REGION IN MUSLIM MINDANAO (BARMM),child_of_parent_row
+poverty,107,....Cotabato City,cotabato city,Maguindanao,BANGSAMORO AUTONOMOUS REGION IN MUSLIM MINDANAO (BARMM),city
+poverty,39,"....Marinduque 1/, 2/, a/, c/",marinduque,Marinduque,MIMAROPA REGION,self
+poverty,49,"....Masbate 2/, 3/",masbate,Masbate,REGION V (BICOL REGION),self
+poverty,80,....Misamis Occidental,misamis occidental,Misamis Occidental,REGION X (NORTHERN MINDANAO),self
+poverty,81,....Misamis Oriental,misamis oriental,Misamis Oriental,REGION X (NORTHERN MINDANAO),self
+poverty,12,"....Mt. Province 3/, c/",mountain province,Mountain Province,CORDILLERA ADMINISTRATIVE REGION (CAR),self
+poverty,58,"....Negros Occidental 2/, 3/",negros occidental,Negros Occidental,NEGROS ISLAND REGION,self
+poverty,59,....Negros Oriental,negros oriental,Negros Oriental,NEGROS ISLAND REGION,self
+poverty,68,....Northern Samar 1/,northern samar,Northern Samar,REGION VIII (EASTERN VISAYAS),self
+poverty,28,"....Nueva Ecija 1/, a/, b/, c/",nueva ecija,Nueva Ecija,REGION III (CENTRAL LUZON),self
+poverty,22,"....Nueva Vizcaya a/, b/, c/",nueva vizcaya,Nueva Vizcaya,REGION II (CAGAYAN VALLEY),self
+poverty,40,"....Occidental Mindoro 1/, a/, c/",occidental mindoro,Occidental Mindoro,MIMAROPA REGION,self
+poverty,41,"....Oriental Mindoro 1/, 3/, a/, b/, c/",oriental mindoro,Oriental Mindoro,MIMAROPA REGION,self
+poverty,42,"....Palawan 2/, 3/, a/, b/, c/",palawan,Palawan,MIMAROPA REGION,self
+poverty,29,"....Pampanga 2/, a/, b/, c/",pampanga,Pampanga,REGION III (CENTRAL LUZON),self
+poverty,17,"....Pangasinan 1/, a/, c/",pangasinan,Pangasinan,REGION I (ILOCOS REGION),self
+poverty,36,"....Quezon 1/, 2/, a/, c/",quezon,Quezon,REGION IV-A (CALABARZON),self
+poverty,23,"....Quirino a/, b/, c/",quirino,Quirino,REGION II (CAGAYAN VALLEY),self
+poverty,37,"....Rizal 3/, a/, b/, c/",rizal,Rizal,REGION IV-A (CALABARZON),self
+poverty,43,"....Romblon 1/, 2/",romblon,Romblon,MIMAROPA REGION,self
+poverty,70,....Samar,samar,Samar,REGION VIII (EASTERN VISAYAS),self
+poverty,60,"....Siquijor 1/, 3/, a/, b/, c/",siquijor,Siquijor,NEGROS ISLAND REGION,self
+poverty,50,"....Sorsogon 2/, 3/",sorsogon,Sorsogon,REGION V (BICOL REGION),self
+poverty,90,"....Sarangani 2/, 3/",sarangani,South Cotabato,REGION XII (SOCCSKSARGEN),split
+poverty,91,"....South Cotabato a/, c/",south cotabato,South Cotabato,REGION XII (SOCCSKSARGEN),self
+poverty,69,"....Southern Leyte 2/, 3/, c/",southern leyte,Southern Leyte,REGION VIII (EASTERN VISAYAS),self
+poverty,92,....Sultan Kudarat c/,sultan kudarat,Sultan Kudarat,REGION XII (SOCCSKSARGEN),self
+poverty,105,"....Sulu r1, 1/, 2/, 3/, c/",sulu,Sulu,BANGSAMORO AUTONOMOUS REGION IN MUSLIM MINDANAO (BARMM),self
+poverty,96,"....Surigao del Norte 2/, 3/, b/, c/",surigao del norte,Surigao del Norte,REGION XIII (CARAGA),self
+poverty,98,....Dinagat Islands a/,dinagat islands,Surigao del Norte,REGION XIII (CARAGA),split
+poverty,97,"....Surigao del Sur 2/, 3/, c/",surigao del sur,Surigao del Sur,REGION XIII (CARAGA),self
+poverty,30,"....Tarlac a/, c/",tarlac,Tarlac,REGION III (CENTRAL LUZON),self
+poverty,106,"....Tawi-tawi 1/, 3/",tawi-tawi,Tawi-tawi,BANGSAMORO AUTONOMOUS REGION IN MUSLIM MINDANAO (BARMM),self
+poverty,31,"....Zambales 1/, 2/, a/",zambales,Zambales,REGION III (CENTRAL LUZON),self
+poverty,72,....Zamboanga del Norte,zamboanga del norte,Zamboanga del Norte,REGION IX (ZAMBOANGA PENINSULA),self
+poverty,73,"....Zamboanga del Sur 1/, 2/",zamboanga del sur,Zamboanga del Sur,REGION IX (ZAMBOANGA PENINSULA),self
+poverty,74,"....Zamboanga Sibugay 2/, 3/",zamboanga sibugay,Zamboanga del Sur,REGION IX (ZAMBOANGA PENINSULA),split
+poverty,2,"....1st District a/, b/, c/",1st district,NA,NA,ncr_out_of_scope
+poverty,3,"....2nd District 2/, a/, b/, c/",2nd district,NA,NA,ncr_out_of_scope
+poverty,4,"....3rd District 1/, 2/, a/, b/, c/",3rd district,NA,NA,ncr_out_of_scope
+poverty,5,"....4th District 1/, 2/, a/, c/",4th district,NA,NA,ncr_out_of_scope
+psa,2,....Abra,abra,Abra,CORDILLERA ADMINISTRATIVE REGION (CAR),self
+psa,96,....Agusan del Norte,agusan del norte,Agusan del Norte,REGION XIII (CARAGA),self
+psa,97,....Agusan del Sur,agusan del sur,Agusan del Sur,REGION XIII (CARAGA),self
+psa,48,....Aklan,aklan,Aklan,REGION VI (WESTERN VISAYAS),self
+psa,41,....Albay,albay,Albay,REGION V (BICOL REGION),self
+psa,49,....Antique,antique,Antique,REGION VI (WESTERN VISAYAS),self
+psa,20,....Aurora,aurora,Aurora,REGION III (CENTRAL LUZON),self
+psa,103,....Basilan,basilan,Basilan,BANGSAMORO AUTONOMOUS REGION IN MUSLIM MINDANAO (BARMM),self
+psa,21,....Bataan,bataan,Bataan,REGION III (CENTRAL LUZON),self
+psa,14,....Batanes,batanes,Batanes,REGION II (CAGAYAN VALLEY),self
+psa,28,....Batangas,batangas,Batangas,REGION IV-A (CALABARZON),self
+psa,4,....Benguet,benguet,Benguet,CORDILLERA ADMINISTRATIVE REGION (CAR),self
+psa,60,....Bohol,bohol,Bohol,REGION VII (CENTRAL VISAYAS),self
+psa,78,....Bukidnon,bukidnon,Bukidnon,REGION X (NORTHERN MINDANAO),self
+psa,22,....Bulacan,bulacan,Bulacan,REGION III (CENTRAL LUZON),self
+psa,15,....Cagayan,cagayan,Cagayan,REGION II (CAGAYAN VALLEY),self
+psa,42,....Camarines Norte,camarines norte,Camarines Norte,REGION V (BICOL REGION),self
+psa,43,....Camarines Sur,camarines sur,Camarines Sur,REGION V (BICOL REGION),self
+psa,79,....Camiguin,camiguin,Camiguin,REGION X (NORTHERN MINDANAO),self
+psa,50,....Capiz,capiz,Capiz,REGION VI (WESTERN VISAYAS),self
+psa,44,....Catanduanes,catanduanes,Catanduanes,REGION V (BICOL REGION),self
+psa,29,....Cavite,cavite,Cavite,REGION IV-A (CALABARZON),self
+psa,61,....Cebu,cebu,Cebu,REGION VII (CENTRAL VISAYAS),self
+psa,91,....Cotabato (North Cotabato),cotabato,Cotabato,REGION XII (SOCCSKSARGEN),self
+psa,102,..BANGSAMORO AUTONOMOUS REGION IN MUSLIM MINDANAO (BARMM)d/,bangsamoro autonomous region in muslim mindanao,Cotabato,REGION XII (SOCCSKSARGEN),barmm_residual_2023
+psa,88,....Davao Oriental,davao oriental,Davao Oriental,REGION XI (DAVAO REGION),self
+psa,84,....Davao de Oro (Compostela Valley),davao de oro,Davao del Norte,REGION XI (DAVAO REGION),split
+psa,85,....Davao del Norte,davao del norte,Davao del Norte,REGION XI (DAVAO REGION),self
+psa,86,....Davao del Sur,davao del sur,Davao del Sur,REGION XI (DAVAO REGION),self
+psa,87,....Davao Occidental,davao occidental,Davao del Sur,REGION XI (DAVAO REGION),split
+psa,89,....City of Davao,city of davao,Davao del Sur,REGION XI (DAVAO REGION),city
+psa,66,....Eastern Samar,eastern samar,Eastern Samar,REGION VIII (EASTERN VISAYAS),self
+psa,5,....Ifugao,ifugao,Ifugao,CORDILLERA ADMINISTRATIVE REGION (CAR),self
+psa,9,....Ilocos Norte,ilocos norte,Ilocos Norte,REGION I (ILOCOS REGION),self
+psa,10,....Ilocos Sur,ilocos sur,Ilocos Sur,REGION I (ILOCOS REGION),self
+psa,51,....Guimaras,guimaras,Iloilo,REGION VI (WESTERN VISAYAS),split
+psa,52,....Iloilo,iloilo,Iloilo,REGION VI (WESTERN VISAYAS),self
+psa,16,....Isabela,isabela,Isabela,REGION II (CAGAYAN VALLEY),self
+psa,3,....Apayao,apayao,Kalinga-Apayao,CORDILLERA ADMINISTRATIVE REGION (CAR),split
+psa,6,....Kalinga,kalinga,Kalinga-Apayao,CORDILLERA ADMINISTRATIVE REGION (CAR),split
+psa,11,....La Union,la union,La Union,REGION I (ILOCOS REGION),self
+psa,30,....Laguna,laguna,Laguna,REGION IV-A (CALABARZON),self
+psa,80,....Lanao del Norte,lanao del norte,Lanao del Norte,REGION X (NORTHERN MINDANAO),self
+psa,104,....Lanao del Sur,lanao del sur,Lanao del Sur,BANGSAMORO AUTONOMOUS REGION IN MUSLIM MINDANAO (BARMM),self
+psa,65,....Biliran,biliran,Leyte,REGION VIII (EASTERN VISAYAS),split
+psa,67,....Leyte,leyte,Leyte,REGION VIII (EASTERN VISAYAS),self
+psa,105,....Maguindanao del Norte,maguindanao del norte,Maguindanao,BANGSAMORO AUTONOMOUS REGION IN MUSLIM MINDANAO (BARMM),split
+psa,106,....Maguindanao del Sur,maguindanao del sur,Maguindanao,BANGSAMORO AUTONOMOUS REGION IN MUSLIM MINDANAO (BARMM),split
+psa,34,....Marinduque,marinduque,Marinduque,MIMAROPA REGION,self
+psa,45,....Masbate,masbate,Masbate,REGION V (BICOL REGION),self
+psa,81,....Misamis Occidental,misamis occidental,Misamis Occidental,REGION X (NORTHERN MINDANAO),self
+psa,82,....Misamis Oriental,misamis oriental,Misamis Oriental,REGION X (NORTHERN MINDANAO),self
+psa,7,....Mountain Province,mountain province,Mountain Province,CORDILLERA ADMINISTRATIVE REGION (CAR),self
+psa,53,....Negros Occidental,negros occidental,Negros Occidental,NEGROS ISLAND REGION,self
+psa,55,....Negros Occidental a/,negros occidental,Negros Occidental,NEGROS ISLAND REGION,nir_2024
+psa,56,....Negros Oriental b/,negros oriental,Negros Oriental,NEGROS ISLAND REGION,nir_2024
+psa,62,....Negros Oriental,negros oriental,Negros Oriental,NEGROS ISLAND REGION,self
+psa,68,....Northern Samar,northern samar,Northern Samar,REGION VIII (EASTERN VISAYAS),self
+psa,23,....Nueva Ecija,nueva ecija,Nueva Ecija,REGION III (CENTRAL LUZON),self
+psa,17,....Nueva Vizcaya,nueva vizcaya,Nueva Vizcaya,REGION II (CAGAYAN VALLEY),self
+psa,35,....Occidental Mindoro,occidental mindoro,Occidental Mindoro,MIMAROPA REGION,self
+psa,36,....Oriental Mindoro,oriental mindoro,Oriental Mindoro,MIMAROPA REGION,self
+psa,37,....Palawan,palawan,Palawan,MIMAROPA REGION,self
+psa,24,....Pampanga,pampanga,Pampanga,REGION III (CENTRAL LUZON),self
+psa,12,....Pangasinan,pangasinan,Pangasinan,REGION I (ILOCOS REGION),self
+psa,31,....Quezon,quezon,Quezon,REGION IV-A (CALABARZON),self
+psa,18,....Quirino,quirino,Quirino,REGION II (CAGAYAN VALLEY),self
+psa,32,....Rizal,rizal,Rizal,REGION IV-A (CALABARZON),self
+psa,38,....Romblon,romblon,Romblon,MIMAROPA REGION,self
+psa,69,....Samar,samar,Samar,REGION VIII (EASTERN VISAYAS),self
+psa,57,....Siquijor b/,siquijor,Siquijor,NEGROS ISLAND REGION,nir_2024
+psa,63,....Siquijor,siquijor,Siquijor,NEGROS ISLAND REGION,self
+psa,46,....Sorsogon,sorsogon,Sorsogon,REGION V (BICOL REGION),self
+psa,92,....Sarangani,sarangani,South Cotabato,REGION XII (SOCCSKSARGEN),split
+psa,93,....South Cotabato,south cotabato,South Cotabato,REGION XII (SOCCSKSARGEN),self
+psa,70,....Southern Leyte,southern leyte,Southern Leyte,REGION VIII (EASTERN VISAYAS),self
+psa,94,....Sultan Kudarat,sultan kudarat,Sultan Kudarat,REGION XII (SOCCSKSARGEN),self
+psa,107,....Sulu,sulu,Sulu,BANGSAMORO AUTONOMOUS REGION IN MUSLIM MINDANAO (BARMM),self
+psa,98,....Dinagat Islands,dinagat islands,Surigao del Norte,REGION XIII (CARAGA),split
+psa,99,....Surigao del Norte,surigao del norte,Surigao del Norte,REGION XIII (CARAGA),self
+psa,100,....Surigao del Sur,surigao del sur,Surigao del Sur,REGION XIII (CARAGA),self
+psa,25,....Tarlac,tarlac,Tarlac,REGION III (CENTRAL LUZON),self
+psa,108,....Tawi-tawi,tawi-tawi,Tawi-tawi,BANGSAMORO AUTONOMOUS REGION IN MUSLIM MINDANAO (BARMM),self
+psa,26,....Zambales,zambales,Zambales,REGION III (CENTRAL LUZON),self
+psa,73,....Zamboanga del Norte,zamboanga del norte,Zamboanga del Norte,REGION IX (ZAMBOANGA PENINSULA),self
+psa,74,....Zamboanga del Sur,zamboanga del sur,Zamboanga del Sur,REGION IX (ZAMBOANGA PENINSULA),self
+psa,75,....Zamboanga Sibugay,zamboanga sibugay,Zamboanga del Sur,REGION IX (ZAMBOANGA PENINSULA),split
+psa,76,....Zamboanga City,zamboanga city,Zamboanga del Sur,REGION IX (ZAMBOANGA PENINSULA),city
+psa,39,....Puerto Princesa City,puerto princesa city,NA,NA,drop_all_na
+psa,58,....Bacolod City,bacolod city,NA,NA,drop_all_na
+psa,72,....Sulu c/,sulu,NA,NA,drop_all_na
+psa,101,....Butuan City,butuan city,NA,NA,drop_all_na
