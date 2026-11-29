@@ -32,7 +32,7 @@ Everything else (5.5, 6.4, 6.5, 7.4, 8.4, Phase 9) may slip to Tuesday, Dec 1. I
 
 ## Phase 0. Setup
 
-- [ ] **0.1 Install packages** | J | `R/00_packages.R`
+- [x] **0.1 Install packages** | J | `R/00_packages.R`
   - Installs sf, terra, rpart.plot, lme4 if missing.
   - Done when: the script loads tidyverse, sf, terra, rpart, rpart.plot, lme4, httr, jsonlite, readxl with no error and prints each package version.
 
