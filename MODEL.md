@@ -709,3 +709,73 @@ This file explains every statistics and model step, one entry per task in `ROADM
   - The map shades whole provinces, so large provinces look more important than their score alone.
 - In plain words: the quadrant chart sorts provinces by two questions: how much rice is at risk, and how big a share of the harvest. The top-right corner, large and severe, holds 9 of the top 10, so they need help before planting. The map shows the same list on the country: the firm core is in Mindanao (SOCCSKSARGEN, Maguindanao, the Zamboangas) plus Iloilo and Bohol in the Visayas.
 - Panel question: "Why is Nueva Ecija in your top 10 if its farms lose so little?" Answer: it is the biggest rice producer, so even a 6% loss is 68,000 t, the second largest in tonnes. The quadrant chart shows that it sits in the "large, milder" corner, where the response is to watch national supply and irrigation water, not emergency farm aid.
+
+### 7.4 Storytelling figures
+- Script: `R/29_story_figures.R` (runs in about 20 seconds). Design: `docs/superpowers/specs/2026-12-01-story-figures-design.md`.
+- Input -> output: `layer1.csv`, `layer2.csv`, `priority_lists.csv`, `boundaries_1987.geojson`, `model_lm.rds` -> 14 PNGs in `output/figures/`: `story1_*` to `story7_*`, each as `_slide.png` (16:9, headline and subtitle) and `_paper.png` (chart only, caption goes underneath).
+- What it does: draws the project as a seven-chart story for the slides and the paper. Each chart makes one point, stated in its title, with few words. Every number in a title or note is computed from the data and checked.
+- Decisions:
+  - D75 (new): the shared theme, fonts, header layout, file naming and label rules.
+  - D58: no next-event forecast. D62: the H4 widening is not claimed. D73 and D74: chart 7.
+  - Wilke Ch 4 and Ch 19 (one meaning per color, accent against muted context), Ch 12 (equal axes for predicted vs actual), Ch 15 (binned choropleth), Ch 20 (direct labels instead of legends) and Ch 22 (takeaway titles on slides, captions in the paper) shaped the figures.
+  - New package: `ggtext` (with its dependency `gridtext`), for colored words in titles and the slide header. Labels are placed by hand, so `ggrepel` is not needed. Fonts: Fraunces Bold (headlines) and Inter (labels), OFL files in `fonts/`, so the script runs with no internet.
+- Rows:
+
+  | Step | Printed counts |
+  |---|---|
+  | Inputs | layer1 18,720, layer2 1,376, priority lists 1,104. 0 missing in key columns. 480 rain blanks (2025, CHIRPS ends Feb 2025), 109 `irrigated_share` blanks (1987-88) |
+  | 11 events (D61 b) | 1,376 → 1,267 |
+  | 1 Rice clock | 18,720 → 4,800 rows (2016-2025) → 4 quarters |
+  | 2 Map | 1,104 → 69 typical main rows. 73 boundaries + 69 → 73, 4 not ranked |
+  | 3 Rain vs loss | 18,720 → 2,916 El Niño Q1-Q2 rows → 1,768 unique province-quarters (rain counted once per province). 11 events |
+  | 4 Dumbbell | 1,267 → 755 province x event → 12 provinces, each with all 11 events |
+  | 5 Shield | 1,267 → 22 event x farm type |
+  | 6 Predicted vs actual | 1,267 → 117 rows of 2023-24 |
+  | 7 Quadrant | 69 provinces → 65 plotted (4 typical gains left out and noted on the chart). Firm core 7 |
+
+- Checks: `stopifnot` on:
+  - unique input keys, and fonts loading from `fonts/`;
+  - shares summing to 100 and "nearly half" holding (40-50%);
+  - the 73-row map with 69 values;
+  - one rain value per province-quarter, r > 0.5 behind the "drier" title, and every point inside the axes;
+  - all 11 events for each dumbbell province;
+  - 22 shield rows;
+  - |rank correlation| < 0.3 behind the "could not tell" title, and no point clipped (limits −60 to 105);
+  - 69 provinces, 7 core and 4 left out, all inside the axes.
+- Warning: `ggtext` was built under R 4.6.2. This is harmless on 4.6.1.
+- Captions (paper versions):
+  1. "Share of the national palay harvest by quarter, 2016-2025. 44.5% is harvested in January to June, the dry season El Niño hits (orange)."
+  2. "Share of the dry-season harvest lost in a typical El Niño (6.5), by province. The deepest losses are in Mindanao, Panay and Bohol. Eastern Visayas typically loses little or gains."
+  3. "Dry-season rain below normal against the national harvest lost, one dot per El Niño, 1991-2024. r = 0.72 (0.55 without 1997-98). 2015-16, the record-strength event, lost only 4%."
+  4. "Average dry-season palay harvest in a normal year (grey) and an El Niño year (orange) over 11 El Niños, for the 12 provinces with the largest shortfalls. Iloilo lost 66,100 t (25%)."
+  5. "National share of the dry-season harvest lost, by El Niño strength, for irrigated (blue) and rainfed (brown) farms. Rainfed lost more in 9 of 11 events. The widening of the gap is not significant (H4)."
+  6. "Predicted (6.1 model, trained on earlier events) against actual harvest lost in 2023-24, one dot per province and farm type, on equal axes. Rank correlation −0.10: the model did not rank provinces."
+  7. "Typical El Niño palay at risk against % of harvest lost, by province, colored by poverty, at median lines. The 7 named provinces are the firm core of the priority list (7.2)."
+- Review (Antigravity Gemini 4 Neon): reproduced all 14 PNGs byte for byte offline and confirmed the fonts, licences and the 5-second read. Fixes:
+  - Chart 6 cut off one point (Pangasinan rainfed, 100% lost). Fixed: wider equal axes and a no-clipping check.
+  - Chart 3 counted rain twice for provinces with both farm types (r 0.73 → 0.72, 0.58 → 0.55 without 1997-98). Fixed: one rain value per province-quarter, and a softer title ("tended to").
+  - Chart 7 labels covered other dots. Fixed: labels placed by hand on cream boxes.
+  - The paper versions of charts 4-6 lost their color key. Fixed: direct labels on the chart.
+  - Chart 5 lines suggest a widening gap. Fixed: the subtitle says it is not significant.
+  - "9 of 11" here differs from 5.4's 10 of 11. Fixed: the title says "Nationally". Chart 5 uses national tonne-weighted totals, where 2019-20 also flips, while 5.4 uses matched province means.
+  - Smaller fixes:
+    - "palay" in the chart 4 title (D16), with the exact 66,100 t;
+    - one decimal on the chart 1 wedges;
+    - unranked provinces darker and labeled "Not ranked";
+    - "negative = gain" on chart 6;
+    - all 4 quadrant labels and an on-chart note for the left-out gains on chart 7;
+    - checks that were true by construction replaced;
+    - per-column missing counts printed.
+- Limitations:
+  - Charts 3 and 5 use 11 events. Their correlations and lines are descriptive, not tests.
+  - Chart 4 shows average past losses, not a forecast.
+  - Chart 7 leaves the 4 typical-gain provinces off the log axis and says so on the chart.
+- In plain words: seven charts tell the story in order:
+  1. Nearly half the rice is harvested in the dry months El Niño hits.
+  2. Mindanao, Panay and Bohol lose the most.
+  3. Drier seasons tend to cost more.
+  4. In tonnes, Iloilo loses the most.
+  5. Irrigation protects farms in most El Niños.
+  6. No model could pick next year's hardest-hit province.
+  7. Seven provinces stand out for help.
+- Panel question: "Your rain chart has r = 0.72. Does drought cause the loss?" Answer: it is 11 events, so it shows that drier El Niños went with bigger losses, not proof of cause. Without 1997-98 the link is weaker (0.55), and 2015-16 had a deep deficit but a small loss. That is why the title says "tended to".

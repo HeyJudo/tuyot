@@ -1,6 +1,6 @@
 # 0.1 Install and load every package the pipeline uses.
 pkgs <- c("tidyverse", "sf", "terra", "rpart", "rpart.plot", "lme4", "lmerTest",
-          "httr", "jsonlite", "readxl")
+          "httr", "jsonlite", "readxl", "ggtext")
 
 missing <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
 cat("Missing before install:", if (length(missing)) missing else "none", "\n")

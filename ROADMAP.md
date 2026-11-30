@@ -151,7 +151,7 @@ Train on events before 2023. Test on 2023-24 (D10, D34).
 - [x] **7.3 Quadrant chart and top-10 map** | T | `R/28_quadrant_map.R` -> `output/figures/5.5*`
   - Quadrant: tonnes at risk vs % loss, median lines, dots colored by poverty, aid label per quadrant (D37). Map: 5 color steps, top 10 labeled (D38).
   - Done when: both figures meet the figure rules and use the project colors (El Niño orange/red, irrigated blue, rainfed brown).
-- [ ] **7.4 Storytelling figures** (may slip) | T | `R/29_story_figures.R` -> `output/figures/`
+- [x] **7.4 Storytelling figures** (may slip) | T | `R/29_story_figures.R` -> `output/figures/`
   - The 7-chapter arc, one chart each: rice clock, loss map, rainfall deficit vs loss, dumbbell (normal vs El Niño per province), irrigation shield lines by strength, predicted vs actual 2023-24, quadrant + top 10. Reuse figures from Phases 5-7 where they exist. The chapter 1 hook numbers come from our data, not quoted figures.
   - Done when: all 7 exist and each uses a different chart type per idea.
 
