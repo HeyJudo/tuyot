@@ -150,6 +150,28 @@ This file explains every statistics and model step, one entry per task in `ROADM
 - In plain words: In El Niño dry seasons, rainfed farms lost about 12 percentage points more than irrigated farms in the same province. That held in 42 of 49 provinces and in 10 of 11 events. The one exception was 2023-24.
 - Panel question: "Why did you drop the 1987-88 event?" Answer: its expected harvest is a flat line copied from later years, because no earlier neutral year exists to fit a trend. That makes some rainfed provinces show +400% to +600% "gains" that never happened. Phase 6 drops it for the same reason (D66), and we print the result with it so nothing is hidden.
 
+### 5.5 H1 permutation test
+- Script: `R/20_permutation_h1.R`
+- Input -> output: `data/processed/layer1.csv` -> paired t-test and permutation p-values in the Console and `output/figures/5.2e_h1_permutation.png`.
+- What it does: Reproduce the main H1 province-paired difference, then shuffle the ENSO calendar across years 10,000 times and recalculate that difference after each shuffle.
+- Decisions: Apply D30 by moving each year's four quarter labels together, preserving their calendar-quarter positions and sharing the same reassignment across provinces. Keep the prepared anomalies and D56 floor fixed. Use a two-sided comparison and add one to the extreme count and the number of shuffles (D71).
+- Rows:
+
+  | Step | Printed counts |
+  |---|---|
+  | Extract the ENSO calendar | 18,720 harvest records → 156 distinct quarters across 39 years |
+  | Keep records with a usable percentage anomaly | 18,720 → 18,086 harvest records |
+  | Summarize usable records by province and quarter | 18,086 records → 71 provinces × 156 quarters, with 10,534 of 11,076 province-quarter cells populated |
+  | Keep El Niño and neutral records for the observed comparison | 18,086 → 13,499 harvest records |
+  | Compare El Niño and neutral averages within each province | 71 complete province pairs |
+
+- Checks: R 4.6.1 completed the run with seed 55. There were 634 intentional missing percentage anomalies and zero blanks in the other checked columns. Checks passed for unique harvest keys, complete four-quarter year blocks, preservation of record counts after reshaping, and finite province differences in every shuffle.
+- Results: The observed difference was −6.31 percentage points, matching 5.3. The paired t-test p-value was 0.00000777. Of 10,000 shuffles, 692 produced a difference at least as large in absolute value, giving a permutation p-value of 0.0693 after the plus-one adjustment.
+- Figure caption: Distribution of H1 differences under 10,000 year-label shuffles, with the observed −6.31 percentage-point difference marked in orange.
+- In plain words: Harvests were further below expected during El Niño in the historical data. About seven in every hundred shuffled calendars produced a gap at least that large in either direction, so the year-level check gives weaker evidence than the paired t-test and falls short of the conventional 5% threshold.
+- Limitation: The shuffle keeps provinces together within each year and preserves quarter positions. It assumes year blocks can be exchanged and can break runs that span multiple years. The expected-harvest model is held fixed during the shuffle.
+- Panel question: "Why are the two p-values different?" Answer: The paired t-test treats the province differences as independent. The year shuffle moves the same climate labels for all provinces together, so the comparison reflects shared climate timing.
+
 ## Phase 6. Models and validation
 
 ### 6.1 Baseline and regression
