@@ -145,7 +145,7 @@ Train on events before 2023. Test on 2023-24 (D10, D34).
   - Before running, check NOAA's current forecast peak and record it in the doc entry. Scenarios: ONI 2.4 ("like 1997-98"), 2.6 ("like 2015-16"), 3.0 ("beyond any past event", labeled as extrapolation) (D35).
   - Window: 2027 Q1-Q2. Expected = mean of the last 5 neutral years per province x quarter x ecosystem. `tonnes_at_risk` = predicted % loss x expected, where predicted % loss is the province's typical loss from 6.5 at the scenario's ONI (D58). Each row carries the 80% interval. `people_fed` = tonnes x 0.65 ÷ per-capita consumption (D36, D16).
   - Done when: one row per province x ecosystem x scenario, national tonnes at risk per scenario are printed in both palay and milled rice, and national tonnes at risk carry the 80% interval from 6.5 (D58). People fed is printed at 109.874 kg (eaten) and 128.43 kg (available) per person (D47).
-- [ ] **7.2 Priority lists** | T | `R/27_priority.R` -> `data/processed/priority_lists.csv`
+- [x] **7.2 Priority lists** | T | `R/27_priority.R` -> `data/processed/priority_lists.csv`
   - Main: z(tonnes at risk) + z(% loss) + z(poverty), equal weights. Alternates: by tonnes at risk, by % loss, by tonnes at risk x poverty. Robust list: provinces in 3 or more of the 4 lists. Every list is built for every scenario (D37).
   - Done when: all lists are printed for the 2.6 scenario, the robust list is printed, and each list has exactly 10 provinces per scenario (`stopifnot`).
 - [ ] **7.3 Quadrant chart and top-10 map** | T | `R/28_quadrant_map.R` -> `output/figures/5.5*`

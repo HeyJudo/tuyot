@@ -540,3 +540,112 @@ This file explains every statistics and model step, one entry per task in `ROADM
   - Normal harvest is held at the 2025 trend. Planting changes in 2026-27 are not modeled.
 - In plain words: in a typical El Niño, the 2027 dry-season harvest would lose about 780,000 t of palay (8%), give or take about 240,000 t. That is rice for about 4 million Filipinos for a year. One real El Niño can land far from typical: past events at today's harvest range from about 0.1 to 2.7 Mt. Stronger events tend to cost more, but that link did not predict well, so it is shown only as a what-if.
 - Panel question: "Why is your forecast the same for ONI 2.4, 2.6 and 3.0?" Answer: the strength term did not improve predictions on past events it never saw (6.5). Peak ONI was a poor guide to loss size: 2015-16 had the record ONI and lost 6%, while 1997-98 lost 29%. So the headline is the validated typical loss. The strength scaling is shown below it, labeled as unvalidated.
+
+### 7.2 Priority lists
+- Script: `R/27_priority.R` (runs in about 12 seconds)
+- Input -> output: `scenarios.csv`, `poverty_parent.csv`, `model_mixed.rds` -> `data/processed/priority_lists.csv` (1,104 rows x 16 columns: every province ranked in 4 lists, for 1 typical basis + 3 what-if scenarios)
+- What it does: ranks the 69 provinces four ways and flags each top 10 and the robust list (D37). It then measures how sure each top 10 is by redrawing the typical losses 5,000 times.
+- Decisions:
+  - D37: the four lists and the robust rule.
+  - D45: poverty is one equal part of the score.
+  - D73 (new):
+    - the unit is the province;
+    - headline lists are built once on the typical loss, and the what-if gets its own lists per scenario;
+    - draw shares replace an exact rank;
+    - the guardrails below.
+  - Bruce et al. Ch 2: z-score definition, and the warning that a z-score does not remove skew. No new package (`MASS` ships with R).
+- How it works:
+  1. Province = both farm types added. % loss = total tonnes at risk / total normal harvest.
+  2. Lists (higher = more priority):
+     - main = z(tonnes) + z(% loss) + z(poverty), with z taken across the 69 provinces;
+     - tonnes at risk;
+     - % loss;
+     - tonnes x poverty share.
+
+     Robust = in 3 or more of the 4 top 10s.
+  3. Headline lists use the typical loss. It is identical for ONI 2.4 / 2.6 / 3.0 (D68), so they are stored once with `oni` = NA. What-if lists (`basis` = "what-if", one per ONI) are a sensitivity only.
+  4. How sure: 5,000 draws of typical loss from each farm type's covariance (6.5), lists rebuilt per draw.
+     - `top10_share` = share of draws in each top 10. `robust_share` = share of draws in 3 or more.
+     - They measure uncertainty in the long-run typical ranking, not the odds of being hit in 2027.
+     - Poverty is held fixed. The two farm types are drawn independently because their covariance was not estimated.
+- Rows:
+
+  | Step | Printed counts |
+  |---|---|
+  | Inputs | scenarios 354, poverty 73, 0 missing in key columns |
+  | Typical basis | 354 → 118 (one scenario) → 69 provinces → 69 after the poverty join |
+  | What-if, each ONI | 118 → 69 → 69 |
+  | Poverty provinces with no rice series | Basilan, Batanes, Sulu, Tawi-tawi (no kept Q1-Q2 series, 2.2) |
+  | Output | (1 + 3) x 4 lists x 69 → 1,104 rows |
+
+- Checks: `stopifnot` on:
+  - no missing values, `expected_t > 0`, unique keys, one region per province;
+  - typical tonnes identical across scenarios;
+  - covariance names and diagonal matching the 6.5 intervals;
+  - draw means centered on the point estimates;
+  - no tie at the rank 10/11 cutoff in any list;
+  - shares between 0 and 1 for typical and missing for what-if;
+  - exactly 10 per list per basis and scenario.
+- Headline main top 10 (typical El Niño, same for every scenario):
+
+  | Rank | Province | Tonnes at risk | % loss | Poverty % | Draws in top 10 |
+  |---:|---|---:|---:|---:|---:|
+  | 1 | Iloilo | 75,192 | 19.2 | 14.6 | 95% |
+  | 2 | Zamboanga del Norte | 12,064 | 22.5 | 47.6 | 100% |
+  | 3 | Maguindanao | 38,689 | 14.7 | 40.0 | 90% |
+  | 4 | Cotabato | 38,259 | 17.2 | 23.9 | 89% |
+  | 5 | Zamboanga del Sur | 36,077 | 13.1 | 26.0 | 73% |
+  | 6 | Bohol | 25,918 | 19.6 | 19.0 | 70% |
+  | 7 | Sultan Kudarat | 20,139 | 12.8 | 34.3 | 76% |
+  | 8 | Nueva Ecija | 68,115 | 6.1 | 10.2 | 50% |
+  | 9 | Masbate | 18,751 | 17.2 | 19.2 | 42% |
+  | 10 | South Cotabato | 23,945 | 15.7 | 18.4 | 39% |
+
+  Just outside, in the top 10 in at least 25% of draws: Cagayan 43%, Isabela 40%, Bukidnon 30%, Negros Occidental 26%. Ranks 1-7 are clear. Ranks 8-10 are a toss-up with ranks 11-14.
+- Other top 10s:
+  - Tonnes: Iloilo, Nueva Ecija, Cagayan, Isabela, Maguindanao, Cotabato, Zamboanga del Sur, Pangasinan, Bohol, South Cotabato.
+  - % loss: Zamboanga del Norte, Bohol, Iloilo, Masbate, Cotabato, South Cotabato, Maguindanao, Zamboanga del Sur, Sultan Kudarat, Antique.
+  - Tonnes x poverty: Maguindanao, Iloilo, Zamboanga del Sur, Cotabato, Nueva Ecija, Sultan Kudarat, Isabela, Zamboanga del Norte, Bukidnon, Bohol.
+- Robust list (9), with the share of draws in which it stays robust:
+
+  | Province | Lists | Robust share |
+  |---|---:|---:|
+  | Iloilo | 4 | 0.95 |
+  | Cotabato | 4 | 0.89 |
+  | Maguindanao | 4 | 0.80 |
+  | Zamboanga del Sur | 4 | 0.73 |
+  | Zamboanga del Norte | 3 | 0.68 |
+  | Bohol | 4 | 0.60 |
+  | Nueva Ecija | 3 | 0.50 |
+  | Sultan Kudarat | 3 | 0.38 |
+  | South Cotabato | 3 | 0.37 |
+
+  Isabela (0.40) is outside the robust list, but by draw share it is as likely to belong as Sultan Kudarat and South Cotabato. The first 6 are the firm core.
+- Skew check:
+  - Tonnes is right-skewed (skewness 2.03, against −0.56 for % loss and 0.51 for poverty).
+  - % loss enters the main score twice, because tonnes = harvest x % loss. The review measured its share of the score's variance at 38.6%, against 35.9% for tonnes and 25.5% for poverty.
+  - A rank-sum version of the main score keeps 9 of 10. The only change is Nueva Ecija out, Negros Occidental in. Nueva Ecija (rank 44 of 69 on % loss, 51 on poverty) is in the main list and the robust list only because of its harvest size.
+- What-if lists (ONI 2.6, not validated):
+  - The main list keeps 9 of 10: Cagayan replaces South Cotabato and Nueva Ecija rises to 5th.
+  - The % loss list keeps 10 of 10, and tonnes and tonnes x poverty keep 8 of 10.
+  - The robust list shrinks to 6: Iloilo, Maguindanao, Cotabato, Zamboanga del Sur, Nueva Ecija, Sultan Kudarat. Zamboanga del Norte, Bohol and South Cotabato drop.
+  - The uniform ONI slopes scale losses up evenly, so big producers gain the most tonnes and crowd out smaller high-loss provinces. The same happens at 2.4 and 3.0.
+- Guardrails for the paper (D73):
+  1. Basilan, Batanes, Sulu and Tawi-tawi are not ranked because they have no kept dry-season rice series, not because they are safe (Tawi-tawi poverty 41.8%, Basilan 38.8%).
+  2. Poverty is general income poverty (2023). PSA cautions against ranking provinces by its point estimates alone (D45).
+  3. The lists rank typical dry-season loss, not a forecast of who is hit in 2027 (D58). Replaying past events, Cotabato made that event's main top 10 in only 4 of 11 events (review).
+  4. Gaps near rank 10 are small, so present "core 6-7 plus a margin", not an exact top 10.
+- Review (Antigravity Gemini 4 Neon): reproduced the output byte for byte and confirmed:
+  - aggregation (49 provinces with both farm types, 20 irrigated only), score directions and draw alignment and sign;
+  - no ties.
+
+  It found:
+  - The robust table showed the main top 10 share instead of a robust share, and hid close contenders. Fixed: `robust_share` added and contenders printed.
+  - Tonnes skew and the double-counted % loss, with Nueva Ecija in only through size. Fixed: rank-sum check printed and documented.
+  - Independent farm-type draws overstate shares for provinces with both farm types by up to about 7 points (the farm types correlate about 0.7). Fixed: stated as an assumption. The core provinces stay on top.
+  - Two checks were true by construction and several were missing. Fixed: replaced with the checks above.
+  - The what-if robust list was printed only as a count. Fixed: printed by name.
+  - D73 needed guardrails. Fixed: added.
+  - The draw loop was slow and 1,000 draws were noisy. Fixed: vectorized, 5,000 draws.
+- In plain words: we ranked provinces four ways: by tonnes lost, by % of harvest lost, by tonnes weighted by poverty, and by a mix of all three. Iloilo, Cotabato, Maguindanao, Zamboanga del Sur, Zamboanga del Norte and Bohol make the top 10 in almost every way of ranking and in most redraws, so they are the firm first priorities. Ranks 8-10 could easily swap with the next four, so they are a shortlist, not a final answer. Nueva Ecija is on the list only because it grows so much rice. Its farms lose a small share and it is not poor.
+- Panel question: "Why should we trust your top 10 if the estimates are uncertain?" Answer: we don't present an exact top 10. We redrew the typical losses 5,000 times within their uncertainty and counted how often each province stays in. Six provinces stay in 60-100% of the time under every ranking, which is the firm core. Ranks 8-14 trade places, so we show them as a margin.
