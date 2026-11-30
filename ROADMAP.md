@@ -112,7 +112,7 @@ Start here: `docs/handoff-phase5.md` (context, data, setup and steps for T).
 - [x] **5.4 H2 paired t-test** | T | `R/19_t_test_h2.R` -> `output/figures/5.2*`
   - Within each province: rainfed vs irrigated event loss. Only provinces with both series (D30).
   - Done when: t, df, p, mean difference, 95% CI and the number of provinces used are printed.
-- [ ] **5.5 H1 permutation test** (may slip) | T | `R/20_permutation_h1.R` -> `output/figures/5.2*`
+- [x] **5.5 H1 permutation test** (may slip) | T | `R/20_permutation_h1.R` -> `output/figures/5.2*`
   - Shuffle which years count as El Niño, 10,000 times (D30).
   - Done when: the permutation p-value is printed next to the t-test p-value, with a histogram of shuffled results and the real value marked.
 
