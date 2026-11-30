@@ -60,6 +60,14 @@ windows <- do.call(rbind, lapply(seq_len(nrow(events)), function(i) {
 }))
 cat("Event-window reshape:", nrow(events), "->", nrow(windows), "\n")
 
+# A quarter between back-to-back events (2020 Q1: after 2018-19 and before 2019-20) would count twice. Drop it.
+shared <- windows$period[duplicated(windows$period)]
+cat("Shared before/after quarters dropped:", length(shared), "\n")
+stopifnot(all(windows$stage[windows$period %in% shared] != "During"))
+windows <- windows[!windows$period %in% shared, ]
+cat("Event windows after dropping shared quarters:", nrow(windows), "\n")
+stopifnot(!anyDuplicated(windows$period))
+
 # Keep only quarters with harvest totals. The first event's before quarter predates the record.
 event_harvest <- merge(windows, national, by = "period")
 cat(
@@ -88,6 +96,14 @@ stopifnot(
   all(farm_type$expected_t > 0)
 )
 farm_type$anomaly_pct <- 100 * (farm_type$production_t / farm_type$expected_t - 1)
+
+# Print the numbers the MODEL.md entry quotes.
+during <- event_stage[event_stage$stage == "During", ]
+cat("Events with harvest below expected during the event:", sum(during$anomaly_pct < 0), "of", nrow(during), "\n")
+cat("Median deviation by stage (%):\n")
+print(round(tapply(event_stage$anomaly_pct, event_stage$stage, median), 2))
+cat("Pooled El Nino deviation by farm type (%):\n")
+print(data.frame(ecosystem = farm_type$ecosystem, anomaly_pct = round(farm_type$anomaly_pct, 2)), row.names = FALSE)
 
 # Use the same PNG size and margins for all three figures.
 figure_dir <- "output/figures"
@@ -124,7 +140,7 @@ save_figure("5.1a_national_output.png", function() {
   plot_bounds <- par("usr")
   legend(
     plot_bounds[1], plot_bounds[4] + 0.02 * diff(plot_bounds[3:4]),
-    xjust = 0, yjust = 0, xpd = NA, legend = "El Nino harvest quarters",
+    xjust = 0, yjust = 0, xpd = NA, legend = "El Ni\u00f1o harvest quarters",
     fill = adjustcolor(orange, alpha.f = 0.23), border = NA, bty = "n"
   )
 })
@@ -135,8 +151,8 @@ save_figure("5.1b_before_during_after.png", function() {
   values <- lapply(stages, function(stage) event_stage$anomaly_pct[event_stage$stage == stage])
   plot(
     NA, xlim = c(0.6, 3.4), ylim = extendrange(c(0, unlist(values)), f = 0.1),
-    xaxt = "n", xlab = "Timing relative to El Nino", ylab = "Deviation from expected (%)",
-    main = "Palay harvest before, during and after El Nino"
+    xaxt = "n", xlab = "Timing relative to El Ni\u00f1o", ylab = "Deviation from expected (%)",
+    main = "Palay harvest before, during and after El Ni\u00f1o"
   )
   axis(1, at = 1:3, labels = paste0(stages, " (n = ", lengths(values), ")"))
   abline(h = 0, col = "#687481", lty = 2)
@@ -145,7 +161,9 @@ save_figure("5.1b_before_during_after.png", function() {
       values[[i]], at = i, vertical = TRUE, method = "stack", offset = 0.6,
       add = TRUE, pch = 19, col = c("#596C7A", orange, "#596C7A")[i]
     )
+    segments(i - 0.25, median(values[[i]]), i + 0.25, median(values[[i]]), lwd = 2)   # median mark
   }
+  legend("bottomright", legend = "Median", lwd = 2, bty = "n")
 })
 
 # 5.1c Compare each farm type's actual tonnes with its own expected tonnes.
@@ -156,7 +174,7 @@ save_figure("5.1c_irrigated_vs_rainfed.png", function() {
     col = c("#2474A6", "#955D34"), border = NA,
     ylim = extendrange(c(0, values), f = 0.2),
     ylab = "Deviation from expected (%)",
-    main = "Palay harvest by farm type during El Nino"
+    main = "Palay harvest by farm type during El Ni\u00f1o"
   )
   abline(h = 0, col = "#687481")
   text(bars, values, sprintf("%+.1f%%", values), pos = ifelse(values < 0, 1, 3))

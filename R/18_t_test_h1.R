@@ -33,6 +33,10 @@ stopifnot(sum(is.na(without_wet$wet_shock)) == sum(is.na(eligible$wet_shock)))
 recent <- eligible[eligible$year >= 1990, ]
 cat("1987-89 exclusion:", nrow(eligible), "->", nrow(recent), "\n")
 
+# Phase 6 measures loss over Q1-Q2 only (D57). This row shows H1 on the same dry-season quarters.
+dry <- eligible[eligible$quarter <= 2, ]
+cat("Q1-Q2 filter:", nrow(eligible), "->", nrow(dry), "\n")
+
 # For the held-out version, reapply the 500-tonne floor to the neutral LOYO estimate.
 neutral <- phases[phases$enso_phase == "Neutral", ]
 cat("Neutral filter for LOYO:", nrow(phases), "->", nrow(neutral), "\n")
@@ -82,7 +86,8 @@ h1_results <- rbind(
   run_h1(eligible, "Tonne-weighted", tonne_weighted = TRUE),
   run_h1(eligible, "Province medians", statistic = median),
   run_h1(recent, "Without 1987-89"),
-  run_h1(loyo, "Neutral held out")
+  run_h1(loyo, "Neutral held out"),
+  run_h1(dry, "Dry season (Q1-Q2)")
 )
 cat("\nH1 paired tests: El Nino minus neutral (percentage points)\n")
 print(h1_results, row.names = FALSE, digits = 5)
@@ -98,8 +103,8 @@ local({
   positions <- rev(seq_len(nrow(h1_results)))
   x_limits <- extendrange(c(h1_results$lower_95, h1_results$upper_95, 0), f = 0.08)
   plot(
-    h1_results$difference_pp, positions, type = "n", xlim = x_limits, yaxt = "n",
-    xlab = "El Nino minus neutral harvest anomaly (percentage points)", ylab = "",
+    h1_results$difference_pp, positions, type = "n", xlim = x_limits, ylim = c(0.7, max(positions) + 0.4), yaxt = "n",
+    xlab = "El Niño minus neutral harvest anomaly (percentage points)", ylab = "",
     main = "H1 paired differences and 95% confidence intervals"
   )
   axis(2, at = positions, labels = h1_results$check, tick = FALSE)
@@ -108,5 +113,6 @@ local({
   segments(h1_results$lower_95, positions, h1_results$upper_95, positions,
            col = colors, lwd = 2)
   points(h1_results$difference_pp, positions, col = colors, pch = 19)
+  text(h1_results$difference_pp, positions, sprintf("%.1f", h1_results$difference_pp), pos = 3, cex = 0.8, col = colors)
 })
 cat("Saved:", path, "\n")

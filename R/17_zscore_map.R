@@ -74,13 +74,26 @@ stopifnot(
   all(layer2$expected_t > 0),
   all(is.finite(layer2$loss_t))
 )
-loss <- aggregate(cbind(loss_t, expected_t) ~ province, layer2, sum)
-loss$loss_pct <- 100 * loss$loss_t / loss$expected_t
-cat("Province loss aggregation:", nrow(layer2), "->", nrow(loss), "\n")
+# D70: the map uses the same 11 events as the 6.5 typical-loss map. 1987-88 rests on the flat-edge baseline
+# (D54, D60, D66) and is printed as a sensitivity list only.
+province_loss <- function(d) {
+  out <- aggregate(cbind(loss_t, expected_t) ~ province, d, sum)
+  out$loss_pct <- 100 * out$loss_t / out$expected_t
+  out
+}
+eleven <- layer2[layer2$event_id != "1987-88", ]
+cat("Drop 1987-88 (D70):", nrow(layer2), "->", nrow(eleven), "\n")
+loss <- province_loss(eleven)
+cat("Province loss aggregation:", nrow(eleven), "->", nrow(loss), "\n")
 top <- head(loss[order(loss$loss_pct, loss$province), ], 10)
 stopifnot(nrow(top) == 10, all(is.finite(loss$loss_pct)))
-cat("Ten largest raw percentage shortfalls:\n")
+cat("Ten largest raw percentage shortfalls (11 events):\n")
 print(top[c("province", "loss_pct")], row.names = FALSE, digits = 4)
+loss12 <- province_loss(layer2)
+top12 <- head(loss12[order(loss12$loss_pct, loss12$province), ], 10)
+cat("Sensitivity, 12 events with 1987-88. Top 10:", paste(top12$province, collapse = ", "), "\n")
+cat("Leave / enter the top 10 when 1987-88 is added:", paste(setdiff(top$province, top12$province), collapse = ", "),
+    "/", paste(setdiff(top12$province, top$province), collapse = ", "), "\n")
 
 figure_dir <- "output/figures"
 dir.create(figure_dir, recursive = TRUE, showWarnings = FALSE)
@@ -96,8 +109,8 @@ save_figure <- function(filename, draw, height = 5) {
 save_figure("5.2a_flag_counts.png", function() {
   par(mar = c(5, 5, 3, 1), las = 1, bty = "l")
   bars <- barplot(
-    comparison$rate_pct, names.arg = c("El Nino", "Neutral\n(held out)", "La Nina"),
-    col = c("#D85B21", "#687481", "#2474A6"), border = NA,
+    comparison$rate_pct, names.arg = c("El Niño", "Neutral\n(held out)", "La Niña"),
+    col = c("#D85B21", "#687481", "#3A8C84"), border = NA,   # La Nina teal, so it is not the irrigated blue
     ylim = c(0, max(comparison$rate_pct) * 1.25),
     ylab = "Observations flagged (%)",
     main = "Unusually low palay harvests by ENSO phase"
@@ -127,7 +140,9 @@ cat("Provinces without Layer 2 estimates:", sum(is.na(map$loss_pct)), "\n")
 stopifnot(nrow(map) == nrow(boundaries), sum(!is.na(map$loss_pct)) == nrow(loss))
 map <- sf::st_transform(map, 32651)
 colors <- c("#8D281B", "#D0532D", "#F39B60", "#FBD8B7", "#C0DCD5")
-bands <- cut(map$loss_pct, c(-Inf, -25, -20, -10, 0, Inf), right = FALSE)
+bands <- cut(map$loss_pct, c(-Inf, -20, -15, -10, -5, Inf), right = FALSE)   # D70: even 5-point steps
+cat("Provinces per color band:\n")
+print(table(bands, useNA = "ifany"))
 fills <- colors[as.integer(bands)]
 fills[is.na(fills)] <- "#E6E6E6"
 
@@ -139,24 +154,23 @@ save_figure("5.2b_raw_average_loss_map.png", function() {
   plot(
     geometry, col = fills, border = "white", lwd = 0.55,
     xlim = c(bounds["xmin"] - 0.45 * width, bounds["xmax"] + 0.4 * width),
-    main = "Raw average El Nino palay loss"
+    main = "Raw average El Niño palay loss, 11 events (1991-92 to 2023-24)"
   )
 
   # Use side labels with leader lines to keep nearby provinces readable.
+  # Split at the labeled provinces' median x, so each side gets 5 labels and lines do not cross the islands.
   label_rows <- match(top$province, map$province)
-  label_text <- sprintf("%s (%.2f%%)", top$province, top$loss_pct)
+  label_text <- sprintf("%s (%.1f%%)", top$province, top$loss_pct)
   anchors <- sf::st_coordinates(sf::st_point_on_surface(geometry[label_rows]))
+  split_x <- median(anchors[, 1])
   for (side in c("left", "right")) {
-    indices <- if (side == "left")
-      which(anchors[, 1] < mean(bounds[c("xmin", "xmax")])) else
-      which(anchors[, 1] >= mean(bounds[c("xmin", "xmax")]))
+    indices <- if (side == "left") which(anchors[, 1] < split_x) else which(anchors[, 1] >= split_x)
     if (!length(indices)) next
     indices <- indices[order(anchors[indices, 2])]
-    target_y <- seq(
-      bounds["ymin"] + 0.24 * diff(bounds[c("ymin", "ymax")]),
-      bounds["ymax"] - 0.08 * diff(bounds[c("ymin", "ymax")]),
-      length.out = length(indices)
-    )
+    # Each label sits at its province's height, pushed apart to a minimum gap, so lines run nearly flat.
+    gap <- 0.05 * diff(bounds[c("ymin", "ymax")])
+    target_y <- anchors[indices, 2]
+    for (k in seq_along(target_y)[-1]) target_y[k] <- max(target_y[k], target_y[k - 1] + gap)
     label_x <- if (side == "left") bounds["xmin"] - 0.06 * width else bounds["xmax"] + 0.06 * width
     segments(anchors[indices, 1], anchors[indices, 2], label_x, target_y, col = "#555555")
     points(anchors[indices, , drop = FALSE], pch = 19, cex = 0.45)
@@ -164,8 +178,8 @@ save_figure("5.2b_raw_average_loss_map.png", function() {
   }
   legend(
     "bottomleft",
-    legend = c("Below -25%", "-25% to < -20%", "-20% to < -10%",
-               "-10% to < 0%", "0% or above", "No estimate"),
+    legend = c("Below -20%", "-20% to < -15%", "-15% to < -10%",
+               "-10% to < -5%", "-5% or above", "No estimate"),
     fill = c(colors, "#E6E6E6"), border = NA, bty = "n", cex = 0.82,
     title = "Deviation from expected harvest"
   )
