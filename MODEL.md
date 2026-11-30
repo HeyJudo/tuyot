@@ -469,3 +469,74 @@ This file explains every statistics and model step, one entry per task in `ROADM
   I reran the script and got the reviewer's numbers: mean event r 0.259 / 0.218, map r 0.677 / 0.618.
 - In plain words: satellites measure how stressed the rice looks from space, with no input from farmer harvest reports. In every one of the 11 El Niños, irrigated rice lost more in provinces where the satellite saw more stress. Rainfed agreed in 8 of 11. The provinces our model calls typical hotspots also look most stressed from space, mainly at the regional level (Mindanao's SOCCSKSARGEN, Central and Western Visayas). This confirms the map from a second source. It does not forecast the next event.
 - Panel question: "How do you know the PSA losses are real and not a reporting artifact?" Answer: an independent satellite index agrees. Within each El Niño, provinces with more crop stress lost more (r about 0.25, positive in 11 of 11 irrigated events). Province typical losses rank with typical stress at r 0.68 (irrigated) and 0.62 (rainfed). The agreement is strongest between regions and weaker within a region, so we present regions first and provinces in tiers.
+
+## Phase 7. 2026-27 scenarios and priority
+
+### 7.1 Scenario forecast
+- Script: `R/26_scenarios.R` (runs in seconds)
+- Input -> output: `layer1.csv`, `layer2.csv`, `province_typical_loss.csv`, `model_mixed.rds` -> `data/processed/scenarios.csv` (354 rows x 21 columns: 118 province x farm type series x 3 scenarios)
+- What it does: turns each series' typical El Niño dry-season loss (6.5) into tonnes of palay at risk in 2027 Q1-Q2. It adds them up nationally with an 80% interval, prints the spread of one event by replaying past El Niños, and adds a labeled ONI what-if.
+- NOAA check (CPC ENSO Diagnostic Discussion, 12 Nov 2026): El Niño Advisory, Niño-3.4 at +2.5 °C, strong-to-very strong El Niño likely through Jan-Mar 2027 (over 79%), about 60% chance of a record event (3-month RONI of +2.5 or more) in Oct-Dec and Nov-Jan. Next update 10 Dec 2026. CPC now states strength in RONI (relative ONI). The project's ONI is the traditional index, so the scenarios 2.4 / 2.6 / 3.0 (D35) are traditional-ONI what-ifs named after past strength only.
+- Decisions:
+  - D68: the headline is the typical loss with its 80% interval, the same for every scenario.
+  - D72 (new): the normal harvest is the 2025 trend level.
+  - D66: the national interval is w'Sw.
+  - D16 and D47: unit conversions.
+  - Bruce et al. Ch 2 (standard error of an estimate, normal-theory interval) shaped the interval. The variance of a weighted sum of correlated estimates is w'Sw.
+  - No new package.
+- How it works:
+  1. Normal harvest = `expected_t` (the neutral-year trend from 3.1) summed over 2025 Q1 and Q2 per series (D72). 11 series keep only Q1 or Q2 (D52), and their losses were measured on that quarter too.
+  2. Tonnes at risk = −typical loss % x normal harvest. Positive means a loss. The 80% interval comes from the 6.5 interval with its bounds swapped.
+  3. National: w = normal harvest / 100 and Var = w'Sw, with S = each farm type's covariance of typical losses. The script checks that S matches the 6.5 intervals. The two farm-type fits are separate, so their covariance is not estimated. The total adds their variances (correlation 0) and prints the correlation-1 worst case beside it.
+  4. One-event spread: each of the 11 fitted El Niños replayed at the 2025 trend harvest. 31 of 1,298 event x series cells had no past loss and got their typical loss.
+  5. What-if = typical % + H3 slope x (scenario ONI − 1.413). The slopes are refit from the 6.1 per-farm-type models (D62) and asserted against MODEL.md 6.1. There is no interval, because the ONI term failed validation in 6.5.
+  6. Milled = palay x 0.65 (D16). Annual rice equivalents = milled kg ÷ 109.874 (rice eaten) or ÷ 128.43 (rice available) (D47).
+- Rows:
+
+  | Step | Printed counts |
+  |---|---|
+  | Inputs | layer1 18,720, layer2 1,376, typical loss 118. Missing: 0 in key columns except 109 `irrigated_share` blanks (1987-88, D61 b) |
+  | 2025 Q1-Q2 rows | 18,720 → 225 |
+  | Sum per province x farm type | 225 → 118 (11 with one quarter) |
+  | Join typical loss + normal harvest | 118 + 118 → 118. 0 series left unscored |
+  | D36 rule, for comparison | 18,720 → 3,060 neutral Q1-Q2 → 1,125 in the last 5 neutral years per quarter |
+  | Layer 2 for the H3 refit | 1,376 → 1,267 (11 events) |
+  | Replay grid | 11 events x 118 series → 1,298 (31 filled with typical loss) |
+  | Output | 3 scenarios x 118 → 354 rows, 0 missing |
+
+- Checks: `stopifnot` on:
+  - unique source keys in all three inputs (the review showed a duplicated input row would otherwise pass);
+  - every series joined, with 1 or 2 dry-season quarters;
+  - province order and both dimension names of S, and S matching the 6.5 intervals;
+  - the refit slopes (−7.60, −12.85) and mean ONI (1.413) matching 6.1;
+  - 354 unique output rows, no missing values, every estimate inside its interval.
+- Warning: `lme4` was built under R 4.6.2. This is harmless on 4.6.1.
+- Normal harvest, national Q1-Q2 palay: 2025 trend 9,424,525 t, 2025 actual 9,064,928 t, D36 rule 8,270,398 t. D36's Q2 years go back to 2004. The same losses on the 2025 actual harvest give 754,429 t instead of 777,167 t (review).
+- Headline, typical El Niño, 2027 Q1-Q2 (same for ONI 2.4 / 2.6 / 3.0):
+
+  | Farm type | Series | Normal harvest (palay t) | Loss % | Palay at risk (t), 80% interval | Milled (t), 80% interval |
+  |---|---:|---:|---:|---|---|
+  | Irrigated | 69 | 7,682,585 | 6.33 | 486,686 (266,890 to 706,483) | 316,346 (173,478 to 459,214) |
+  | Rainfed | 49 | 1,741,940 | 16.7 | 290,480 (192,025 to 388,935) | 188,812 (124,816 to 252,808) |
+  | Total | 118 | 9,424,525 | 8.25 | 777,167 (536,326 to 1,018,007) | 505,158 (348,612 to 661,704) |
+
+  - Net figure: 805,215 t gross loss, offset by 28,048 t of typical gains in 10 series (all in Eastern Visayas and Caraga).
+  - If the two farm-type errors were fully correlated, the total interval would widen to 458,915 to 1,095,418 t.
+  - Adding up province intervals would be 2.75x too wide.
+  - Annual rice equivalents: 4.60 million people for a year at 109.874 kg (3.17 to 6.02 million), or 3.93 million at 128.43 kg (2.71 to 5.15 million).
+- One event, past El Niños replayed at the 2025 harvest (palay t): median 657,218. Middle 80% of the 11 events 304,828 to 1,259,100. Worst 1997-98 2,706,189 (28.7%). Mildest 2006-07 113,254. 2015-16, the strongest by ONI, gives 561,276 (5.96%). The headline interval is far narrower than this spread because it measures how well we know the average, not what one year can do.
+- What-if, not validated (D68), national palay at risk: ONI 2.4 1,574,515 t (16.7%), ONI 2.6 1,736,041 t (18.4%), ONI 3.0 2,059,092 t (21.8%, extrapolation: above every past event, max 2.59). ONI 2.6 is 0.01 above the record and is treated as within range (D35).
+- Largest series by headline tonnes: Nueva Ecija irrigated 68,115 t, Iloilo rainfed 54,080, Isabela irrigated 42,799, Maguindanao rainfed 35,784, Cagayan irrigated 33,998. Big producers lead on tonnes even with average loss %, which is why 7.2 also ranks by % loss and poverty (D37).
+- Review (Codex GPT-6.2 Sol): reproduced the output to numerical precision and confirmed the signs, bound swap, province order, w'Sw units, slopes and people-fed arithmetic. It found:
+  - The headline interval could be read as the range for 2027. Fixed: labeled, and the one-event spread printed beside it. The reviewer used leave-one-event-out errors (0.23 to 1.32 Mt). I used the simpler replay of past events, which gives a similar spread (0.30 to 1.26 Mt, middle 80%) and the same 1997-98 stress case (2.71 Mt).
+  - The farm-type covariance is assumed to be zero. Fixed: stated, with the worst case printed.
+  - D72 was not written. Fixed: D72 added.
+  - The CPC probabilities are on the RONI scale. Fixed: recorded above, with scenario labels naming strength analogues only.
+  - The scale of the gains offsetting the total was not shown. Fixed: gross and offset printed.
+  - The checks were incomplete: missing D36 filter counts and input blanks, and no source-key uniqueness check. Fixed.
+- Limitations:
+  - The headline describes an average past El Niño (mean ONI 1.41). CPC expects a strong-to-very strong one.
+  - Past strong events did not lose in proportion to strength: 1997-98 at today's harvest would cost 2.7 Mt, 2015-16 0.56 Mt.
+  - Normal harvest is held at the 2025 trend. Planting changes in 2026-27 are not modeled.
+- In plain words: in a typical El Niño, the 2027 dry-season harvest would lose about 780,000 t of palay (8%), give or take about 240,000 t. That is rice for about 4 million Filipinos for a year. One real El Niño can land far from typical: past events at today's harvest range from about 0.1 to 2.7 Mt. Stronger events tend to cost more, but that link did not predict well, so it is shown only as a what-if.
+- Panel question: "Why is your forecast the same for ONI 2.4, 2.6 and 3.0?" Answer: the strength term did not improve predictions on past events it never saw (6.5). Peak ONI was a poor guide to loss size: 2015-16 had the record ONI and lost 6%, while 1997-98 lost 29%. So the headline is the validated typical loss. The strength scaling is shown below it, labeled as unvalidated.
