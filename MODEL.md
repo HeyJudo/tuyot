@@ -15,7 +15,7 @@ This file explains every statistics and model step, one entry per task in `ROADM
 ### 5.1 Exploratory data analysis
 - Script: `R/16_eda.R`
 - Input -> output: `data/processed/layer1.csv` and `data/processed/events.csv` -> three PNGs listed below.
-- What it does: It sums up actual palay production by calendar quarter for the national time series and shade the El Niño harvest quarters in the event calendar. Then, for the other charts, it sums up the  actual and expected tonnes within each plotted group, then calculate `100 × (actual / expected − 1)`.
+- What it does: It sums actual palay production by calendar quarter for the national time series and shades the El Niño harvest quarters. For the other charts, it sums actual and expected tonnes within each plotted group, then calculates `100 × (actual / expected − 1)`.
 - Decisions: Use the historical scope in [D20](docs/decisions.md) and the filtered Layer 1 series in D52. These series represent 99.86% of production over 1987–2025, as documented in `PIPELINE.md`. The before and after stages each use the immediately adjacent quarter. The during stage uses all quarters in the event. The first event has no before observation because 1986 Q4 falls outside the record. 2020 Q1 sits between back-to-back events (after 2018-19 and before 2019-20), so it is dropped rather than counted twice (D70). The farm-type chart pools all El Niño quarters, while Task 5.4 compares dry-season event losses within provinces.
 - Rows:
 
@@ -74,7 +74,7 @@ This file explains every statistics and model step, one entry per task in `ROADM
 
 ### 5.3 H1 paired t-test
 - Script: `R/18_t_test_h1.R`
-- Input -> output: `data/processed/layer1.csv` and `data/processed/expected.csv` -> six paired t-test results in the Console and `output/figures/5.2c_h1_paired_differences.png`.
+- Input -> output: `data/processed/layer1.csv` and `data/processed/expected.csv` -> eight paired t-test results in the Console and `output/figures/5.2c_h1_paired_differences.png`.
 - What it does: Average quarterly percentage anomalies within each province and ENSO phase, pooling irrigated and rainfed records. Subtract the neutral average from the El Niño average and run a two-sided paired t-test across provinces.
 - Decisions: Use one pair per province and exclude La Niña (D06, D30). Use the 500-tonne expected-harvest floor (D56). Exclude only known wet shocks in the D46 rerun and keep rows with missing wet-shock status. The tonne-weighted check uses the main test’s eligible rows and computes the ratio of summed anomalies to summed expected tonnes within each province and phase. The held-out neutral check applies the same 500-tonne floor to `loyo_expected_t` before calculating neutral anomalies.
 - Rows:
@@ -85,17 +85,17 @@ This file explains every statistics and model step, one entry per task in `ROADM
   | Keep observations with a percentage anomaly | 14,002 → 13,499 |
   | Exclude known wet shocks | 13,499 → 13,333 |
   | Exclude 1987–89 | 13,499 → 12,693 |
-  | Keep dry-season quarters (Q1–Q2) | 13,499 → 5,726 (69 provinces with both phases) |
+  | Keep dry-season quarters (Q1–Q2) | 13,499 → 5,726, then without 1987–89 → 5,348 |
   | Select neutral observations for the held-out check | 14,002 → 9,180 |
   | Join neutral observations to held-out estimates | 9,180 neutral rows + 18,720 expected-harvest rows → 9,180 matches |
   | Apply the 500-tonne floor to held-out neutral estimates | 9,180 → 8,884 |
   | Select eligible El Niño observations for the held-out check | 13,499 → 4,612 |
   | Combine rows for the held-out check | 4,612 El Niño + 8,884 neutral → 13,496 |
-  | Aggregate by province and phase | Main, tonne-weighted, and median: 13,499 → 142 each. Without wet shocks: 13,333 → 142. Without 1987–89: 12,693 → 142. Held-out neutral: 13,496 → 142. |
-  | Reshape and keep complete pairs in each test | 142 province-phase summaries → 71 provinces → 71 complete pairs |
+  | Aggregate by province and phase | Main, tonne-weighted, and median: 13,499 → 142 each. Without wet shocks: 13,333 → 142. Without 1987–89: 12,693 → 142. Held-out neutral: 13,496 → 142. Dry season: 5,726 → 138, without 1987–89: 5,348 → 138. |
+  | Reshape and keep complete pairs in each test | 142 → 71 provinces → 71 pairs (dry season: 138 → 69 → 69) |
 
 - Checks: R 4.6.1 ran the script and produced the figure. Layer 1 had 634 missing percentage anomalies and 480 missing wet-shock flags. The expected-harvest table had 9,540 intentional blanks in `loyo_expected_t`. The other checked columns had zero blanks. Checks passed for unique join keys, the 500-tonne floor, retention of unknown wet-shock flags, complete matches for neutral held-out estimates, and unique province pairs.
-- Results: Differences and confidence intervals are in percentage points. Each test used 71 province pairs and 70 degrees of freedom.
+- Results: Differences and confidence intervals are in percentage points. The six full-year tests used 71 province pairs (df 70). The two dry-season tests used 69 (df 68).
 
   | Comparison | t | p | Mean paired difference | 95% CI |
   |---|---:|---:|---:|---:|
@@ -105,13 +105,14 @@ This file explains every statistics and model step, one entry per task in `ROADM
   | Province medians | −9.32 | 6.74 × 10⁻¹⁴ | −8.95 | [−10.87, −7.04] |
   | Without 1987–89 | −9.51 | 3.06 × 10⁻¹⁴ | −10.30 | [−12.46, −8.14] |
   | Neutral held out | −5.89 | 1.23 × 10⁻⁷ | −8.01 | [−10.72, −5.30] |
-  | Dry season (Q1–Q2), 69 provinces, df 68 | −2.48 | 0.016 | −4.25 | [−7.67, −0.82] |
+  | Dry season (Q1–Q2) | −2.48 | 0.016 | −4.25 | [−7.67, −0.82] |
+  | Dry season, without 1987–89 | −7.15 | 7.59 × 10⁻¹⁰ | −10.64 | [−13.62, −7.67] |
 
 - Why the rows differ:
   - Without 1987–89 the gap grows from −6.3 to −10.3 points. 1987–89 lie before every series' first neutral dry season, so expected harvest is held flat there (D54), and some rainfed quarters show fake gains (Camarines Sur rainfed +1,622% in 1988 Q2). The main row keeps them, so it is the cautious estimate.
-  - H1 uses all four quarters. Phase 6 measures loss over Q1–Q2 only (D57). On Q1–Q2 alone the gap is smaller (−4.2 points) but still below zero.
+  - H1 uses all four quarters. Phase 6 measures loss over Q1–Q2 only (D57). On Q1–Q2 alone the gap looks smaller (−4.2 points) because no Q1 or Q2 is neutral before 1990 (D54), so the flat-edge fake gains of 1987–89 sit in the dry-season quarters and weigh more when Q3–Q4 are removed. Without 1987–89 the dry-season gap is −10.6 points, in line with −10.3 for all quarters.
   - All 71 provinces share the same 41 El Niño and 75 neutral quarters, so the province pairs are not fully independent. Task 5.5 shuffles whole years to check the p-value (D30).
-- Figure caption: Mean paired differences in harvest anomaly between El Niño and neutral quarters, with 95% confidence intervals for the main test and six sensitivity checks.
+- Figure caption: Mean paired differences in harvest anomaly between El Niño and neutral quarters, with 95% confidence intervals for the main test and seven sensitivity checks.
 - In plain words: El Niño quarters were associated with harvest anomalies averaging 6.31 percentage points lower than neutral quarters across provinces. The very small p-value (0.0000078) means a result this far from zero would be very unusual if the true average harvest gap were the same in El Niño and neutral quarters and the test’s assumptions held. Provinces share climate events, so Task 5.5 checks H1 by shuffling whole years (D30).
 - Panel question: "Did unusually wet quarters drive the result?" Answer: The estimate was −6.31 percentage points in the main analysis and −6.32 after excluding known wet shocks. The result changed very little under that check.
 
@@ -129,6 +130,7 @@ This file explains every statistics and model step, one entry per task in `ROADM
   | Aggregate by province and farm type | 1,024 → 98 summaries |
   | Reshape to one row per province, keep complete pairs | 98 → 49 provinces → 49 pairs |
   | Event-level aggregation | 1,024 → 11 events |
+  | Sensitivity runs | 12 matched: 1,376 → 1,106 → 98 → 49. 11 unmatched: 1,267 → 118 → 69 → 49. 12 unmatched: 1,376 → 118 → 69 → 49 |
 
 - Checks: Province, farm type, event ID and loss had zero missing values. `stopifnot` on unique event keys, finite losses, equal irrigated and rainfed row counts after matching, unique province pairs, and 11 event pairs.
 - Results: rainfed minus irrigated, percentage points.

@@ -36,6 +36,8 @@ cat("1987-89 exclusion:", nrow(eligible), "->", nrow(recent), "\n")
 # Phase 6 measures loss over Q1-Q2 only (D57). This row shows H1 on the same dry-season quarters.
 dry <- eligible[eligible$quarter <= 2, ]
 cat("Q1-Q2 filter:", nrow(eligible), "->", nrow(dry), "\n")
+dry_recent <- dry[dry$year >= 1990, ]   # no Q1-Q2 is neutral before 1990, so the 1987-89 flat-edge gains sit here (D54)
+cat("Q1-Q2 without 1987-89:", nrow(dry), "->", nrow(dry_recent), "\n")
 
 # For the held-out version, reapply the 500-tonne floor to the neutral LOYO estimate.
 neutral <- phases[phases$enso_phase == "Neutral", ]
@@ -87,7 +89,8 @@ h1_results <- rbind(
   run_h1(eligible, "Province medians", statistic = median),
   run_h1(recent, "Without 1987-89"),
   run_h1(loyo, "Neutral held out"),
-  run_h1(dry, "Dry season (Q1-Q2)")
+  run_h1(dry, "Dry season (Q1-Q2)"),
+  run_h1(dry_recent, "Dry season, no 1987-89")
 )
 cat("\nH1 paired tests: El Nino minus neutral (percentage points)\n")
 print(h1_results, row.names = FALSE, digits = 5)
