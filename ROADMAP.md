@@ -100,16 +100,16 @@ All outputs go to `data/processed/`.
 
 Start here: `docs/handoff-phase5.md` (context, data, setup and steps for T).
 
-- [ ] **5.1 EDA figures** | T | `R/16_eda.R` -> `output/figures/5.1*`
+- [x] **5.1 EDA figures** | T | `R/16_eda.R` -> `output/figures/5.1*`
   - National rice output 1987-2025 with El Niño shaded. Harvest before, during and after events. Irrigated vs rainfed.
   - Done when: at least 3 figures meet the figure rules above.
-- [ ] **5.2 z-score flags and loss map** | T | `R/17_zscore_map.R` -> `output/figures/5.2*`
+- [x] **5.2 z-score flags and loss map** | T | `R/17_zscore_map.R` -> `output/figures/5.2*`
   - Counts of flagged quarters (z <= -2) by phase. Province map of mean El Niño loss (5 color steps, top 10 labeled, D38).
   - Done when: the flag counts table is printed and the map meets the figure rules.
-- [ ] **5.3 H1 paired t-test** | T | `R/18_t_test_h1.R` -> `output/figures/5.2*`
+- [x] **5.3 H1 paired t-test** | T | `R/18_t_test_h1.R` -> `output/figures/5.2*`
   - Per province: mean `anomaly_pct` in El Niño quarters vs neutral quarters, ecosystems combined, La Niña excluded (D06, D30).
   - Done when: t, df, p, mean difference and 95% CI are printed, and the p-value is explained in one plain sentence in `MODEL.md`. The test is rerun without `wet_shock` quarters and both results are printed side by side (D46).
-- [ ] **5.4 H2 paired t-test** | T | `R/19_t_test_h2.R` -> `output/figures/5.2*`
+- [x] **5.4 H2 paired t-test** | T | `R/19_t_test_h2.R` -> `output/figures/5.2*`
   - Within each province: rainfed vs irrigated event loss. Only provinces with both series (D30).
   - Done when: t, df, p, mean difference, 95% CI and the number of provinces used are printed.
 - [ ] **5.5 H1 permutation test** (may slip) | T | `R/20_permutation_h1.R` -> `output/figures/5.2*`
