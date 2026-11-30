@@ -152,25 +152,34 @@ This file explains every statistics and model step, one entry per task in `ROADM
 
 ### 5.5 H1 permutation test
 - Script: `R/20_permutation_h1.R`
-- Input -> output: `data/processed/layer1.csv` -> paired t-test and permutation p-values in the Console and `output/figures/5.2e_h1_permutation.png`.
-- What it does: Reproduce the main H1 province-paired difference, then shuffle the ENSO calendar across years 10,000 times and recalculate that difference after each shuffle.
-- Decisions: Apply D30 by moving each year's four quarter labels together, preserving their calendar-quarter positions and sharing the same reassignment across provinces. Keep the prepared anomalies and D56 floor fixed. Use a two-sided comparison and add one to the extreme count and the number of shuffles (D71).
+- Input -> output: `data/processed/layer1.csv` -> paired t-test and permutation p-values for three rows in the Console and `output/figures/5.2e_h1_permutation.png`.
+- What it does: Reproduce the 5.3 H1 province-paired difference, then shuffle the ENSO calendar across years 10,000 times and recalculate the difference after each shuffle. Repeat for two 5.3 checks: without 1987–89 and tonne-weighted.
+- Decisions: Apply D30 by moving each year's four quarter labels together, keeping their quarter positions and using the same reassignment for every province. All three phases move, so La Niña quarters stay in the shuffled pool and the null is "ENSO labels do not matter". Keep the prepared anomalies and D56 floor fixed. Report one-sided p (H1 predicts El Niño lower) beside two-sided p (matches the 5.3 t-test), each with the plus-one adjustment. Main row is all years unweighted, checks mirror 5.3 (D70 b, D71).
 - Rows:
 
   | Step | Printed counts |
   |---|---|
   | Extract the ENSO calendar | 18,720 harvest records → 156 distinct quarters across 39 years |
   | Keep records with a usable percentage anomaly | 18,720 → 18,086 harvest records |
-  | Summarize usable records by province and quarter | 18,086 records → 71 provinces × 156 quarters, with 10,534 of 11,076 province-quarter cells populated |
   | Keep El Niño and neutral records for the observed comparison | 18,086 → 13,499 harvest records |
-  | Compare El Niño and neutral averages within each province | 71 complete province pairs |
+  | Summarize by province and quarter, main and tonne-weighted | 18,086 → 71 provinces × 156 quarters, 10,534 cells populated |
+  | Same, without 1987–89 | 16,872 → 71 provinces × 144 quarters, 9,775 cells populated |
 
-- Checks: R 4.6.1 completed the run with seed 55. There were 634 intentional missing percentage anomalies and zero blanks in the other checked columns. Checks passed for unique harvest keys, complete four-quarter year blocks, preservation of record counts after reshaping, and finite province differences in every shuffle.
-- Results: The observed difference was −6.31 percentage points, matching 5.3. The paired t-test p-value was 0.00000777. Of 10,000 shuffles, 692 produced a difference at least as large in absolute value, giving a permutation p-value of 0.0693 after the plus-one adjustment.
-- Figure caption: Distribution of H1 differences under 10,000 year-label shuffles, with the observed −6.31 percentage-point difference marked in orange.
-- In plain words: Harvests were further below expected during El Niño in the historical data. About seven in every hundred shuffled calendars produced a gap at least that large in either direction, so the year-level check gives weaker evidence than the paired t-test and falls short of the conventional 5% threshold.
-- Limitation: The shuffle keeps provinces together within each year and preserves quarter positions. It assumes year blocks can be exchanged and can break runs that span multiple years. The expected-harvest model is held fixed during the shuffle.
-- Panel question: "Why are the two p-values different?" Answer: The paired t-test treats the province differences as independent. The year shuffle moves the same climate labels for all provinces together, so the comparison reflects shared climate timing.
+- Checks: R 4.6.1 ran with seed 55 per row. 634 intentional missing percentage anomalies, zero blanks in the other checked columns. Checks passed for unique harvest keys, complete four-quarter year blocks, record counts kept after reshaping, finite province differences in every shuffle, and the main difference equal to 5.3 (−6.31).
+- Results (10,000 shuffles per row, 71 provinces, percentage points):
+
+  | Row | Years | El Niño − neutral | Paired t p | Shuffles ≤ observed | Permutation p, one-sided | Permutation p, two-sided |
+  |---|---:|---:|---:|---:|---:|---:|
+  | Main | 39 | −6.31 | 7.77 × 10⁻⁶ | 280 | 0.028 | 0.069 |
+  | Without 1987–89 | 36 | −10.30 | 3.06 × 10⁻¹⁴ | 3 | 0.0004 | 0.0004 |
+  | Tonne-weighted | 39 | −6.75 | 4.32 × 10⁻¹⁴ | 2 | 0.0003 | 0.0003 |
+
+- Why the main row is weaker: the 1987–89 flat-edge gains (D54) shrink the observed gap and widen the shuffled spread. The shuffled main results also center at +0.31, not 0, so 412 shuffles land at +6.31 or above versus 280 at −6.31 or below. That is why two-sided p (0.069) is more than twice one-sided p (0.028).
+- Review: Gemini 4 Neon reviewed the first version. It confirmed the 5.3 match to machine precision and no indexing or leakage bug. It found calendar-year blocks more conservative than July–June ENSO years (two-sided p 0.005 there). Adopted: one-sided p, the two 5.3 checks, a La Niña note, figure fixes (ñ, y-axis, p in legend).
+- Figure caption: Distribution of the H1 difference under 10,000 year-label shuffles, with the observed −6.31 percentage points marked in orange and both permutation p-values.
+- In plain words: If El Niño labels were handed to random years, a gap as negative as the real one would appear in about 3 of 100 tries (one-sided). Drop the three flawed 1987–89 years, or weight provinces by harvest size, and it appears in fewer than 1 in 1,000. So H1 holds when climate timing is treated honestly, but the year shuffle gives weaker evidence than the paired t-test.
+- Limitation: Assumes year blocks can be swapped. It breaks runs that span two years, and the expected-harvest model stays fixed during the shuffle. With 1987–89 the yearly anomalies are autocorrelated (lag-1 0.45 vs 0.08 from 1990), which breaks that assumption for the main row.
+- Panel question: "Why is your permutation p-value so much bigger than the t-test's?" Answer: the t-test treats 71 provinces as 71 independent results. But every province gets the same El Niño years, so the real sample is closer to 39 years. Shuffling whole years respects that. The one-sided p is 0.028 on all years, and 0.0004 without the three years whose baseline we know is flawed.
 
 ## Phase 6. Models and validation
 
