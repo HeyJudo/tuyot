@@ -251,3 +251,50 @@ This file explains every statistics and model step, one entry per task in `ROADM
   I reran the script and got the reviewer's numbers: LOEO 29.24, 10 of 11, coverage 77.5%, and the same tiers.
 - In plain words: for each province we estimated how much rice its irrigated and rainfed farms typically lose in an El Niño dry season, with a range. Noisy provinces are pulled toward their region's average, which makes the estimates more stable than raw averages and slightly more accurate on events the model never saw. Rainfed farms in SOCCSKSARGEN, Northern Mindanao, Zamboanga del Norte and Bohol typically lose 33-42%, against 19% nationally. Eastern Visayas and Caraga typically lose least. The estimates say who usually loses most. They do not say who will lose most next time.
 - Panel question: "Why not just average each province's past losses?" Answer: with 11 events, a province's own average swings a lot. A province's ranking from one half of the events agrees only weakly with the other half (r 0.32 irrigated). The mixed model blends each province with its region, which makes the ranking more repeatable (r 0.42) and gives lower error on events it never saw (29.2 vs 30.2).
+
+### 6.6 Satellite check (VHI)
+- Script: `R/31_vhi_check.R` (about 1 minute with the raw files cached, longer on first download)
+- Input -> output: NOAA STAR rice-masked weekly VHI for 82 provinces (`data/raw/vhi/p01-p82.txt`), `province_crosswalk.csv`, `layer1.csv`, `layer2.csv`, `province_typical_loss.csv` -> `data/processed/vhi_quarterly.csv` (parent x year x quarter: `vhi`, `vhi_anom`, `n_weeks`, `n_children`)
+- What it does: checks the 6.5 loss map against an independent source. VHI (0-100, low = stressed crops) comes from satellites, not from PSA harvest reports. It is a check only and never a model input (D59).
+- Decisions: D59 (VHI as a check), D57 (same Q1-Q2 quarters as each loss), D66 (same 11 events as 6.5), D69 (new: name aliases, child mean, exact quarters, event as the unit, lag sensitivity). Bruce et al. Ch 1 (Spearman rank correlation is robust to outliers such as the +412% rows) shaped the metric. No new package.
+- Rows:
+  - Weekly 166,296 -> 157,131 after dropping 9,165 no-data weeks (VHI = -1) -> 155,142 after dropping Metro Manila (NCR, out of scope). The crosswalk join kept row count (many-to-one).
+  - Child quarters 12,090 -> 10,850 parent quarters, 70 parents, 0 missing `vhi_anom`.
+  - Gaps: 1994 Q4 has no VHI anywhere (NOAA satellite gap). 2004 Q1-Q2 have 7 and 2 weeks. Neither touches an event's loss quarters. 2004 sits only in the 1991-2020 baseline (moves the map r by under 0.005, review).
+  - Layer 2 (11 events) 1,267 rows = 2,443 Layer 1 quarters. VHI found for 2,436 -> 1,260 rows, 68 of 69 provinces. Siquijor has no rice pixels. Lowest event x farm type coverage 98.6%.
+- Results:
+  - Within each event (do provinces with lower VHI lose more in the same El Niño?):
+
+    | Farm type | Mean rank r over 11 events | Events with r > 0 | Sign test p | Lag window mean r |
+    |---|---|---|---|---|
+    | Irrigated | 0.259 | 11 of 11 | 0.001 | 0.105 (10 events) |
+    | Rainfed | 0.218 | 8 of 11 | 0.23 | 0.168 (10 events) |
+
+  - Strongest events: 1997-98 (0.49 / 0.60) and 2015-16 (0.41 / 0.55). Weakest: 2006-07 and 2023-24 (0.10 / 0.07).
+  - Typical map vs typical VHI (rank r): irrigated 0.677 over 68 provinces, rainfed 0.618 over 49. Against the raw mean loss: 0.607 / 0.593.
+  - Most of that agreement is regional: region level 0.811 / 0.620 over 17 regions. Within a region it drops to 0.367 / 0.515.
+  - Tiers line up with VHI in both farm types. Mean typical VHI anomaly, likely high / uncertain / likely low: irrigated -7.4 / -4.7 / -0.9, rainfed -5.3 / -3.9 / -1.6.
+  - Likely-high provinces by VHI rank (1 = most stressed): Iloilo 1 of 68, Cotabato 8, Bohol 11, South Cotabato 24 (irrigated). Cotabato 4 of 49, Bohol 5, Sultan Kudarat 10, South Cotabato 13, Bukidnon 15, Zamboanga del Norte 18 (rainfed). Lanao del Norte (36 of 49) is the one hotspot VHI does not back.
+- Limits:
+  - VHI is one value per province for all rice pixels, so it cannot split irrigated from rainfed.
+  - The sign test assumes events are independent, but the same provinces and regional patterns recur across events.
+  - Both maps average the same 11 events, so the agreement is historical. It does not validate a forecast.
+  - The one-quarter-earlier window (growing season) correlates less than the harvest quarters. 1994-95 is left out of the lag r because 1994 Q4 has no VHI.
+- Checks: `stopifnot` on:
+  - 82 named provinces with no duplicate province-week keys;
+  - the crosswalk join keeping row count, with Metro Manila the only unmatched name;
+  - unique parent-quarter keys, VHI inside 0-100, no missing anomaly;
+  - the Layer 1 quarter count matching Layer 2's `n_quarters` for every row;
+  - one-to-one joins into Layer 2;
+  - at least 65 provinces, every event x farm type present, and at least 95% of each event x farm type's rows kept;
+  - each typical VHI using exactly the province's 6.5 event count.
+- Review (Codex GPT-6.2 Sol): reproduced `vhi_quarterly.csv` byte for byte and found:
+  - Blocker: 84 rows took VHI over the whole event window while Layer 2 summed fewer quarters. Fixed: VHI now uses the exact Layer 1 quarters behind each loss, checked against `n_quarters`.
+  - The checks would pass even if a whole event dropped. Fixed with many-to-one and one-to-one joins and per-event coverage checks.
+  - The province map r is mostly regional. Added the region-level and within-region r. The pooled demeaned r was dropped because it weights big events more.
+  - Partial windows were silent. Fixed: quarters requested vs used are printed, and partial lag windows are left out.
+  - The parent mean pooled child weeks. Fixed: a two-stage mean (same output in this data).
+
+  I reran the script and got the reviewer's numbers: mean event r 0.259 / 0.218, map r 0.677 / 0.618.
+- In plain words: satellites measure how stressed the rice looks from space, with no input from farmer harvest reports. In every one of the 11 El Niños, irrigated rice lost more in provinces where the satellite saw more stress. Rainfed agreed in 8 of 11. The provinces our model calls typical hotspots also look most stressed from space, mainly at the regional level (Mindanao's SOCCSKSARGEN, Central and Western Visayas). This confirms the map from a second source. It does not forecast the next event.
+- Panel question: "How do you know the PSA losses are real and not a reporting artifact?" Answer: an independent satellite index agrees. Within each El Niño, provinces with more crop stress lost more (r about 0.25, positive in 11 of 11 irrigated events). Province typical losses rank with typical stress at r 0.68 (irrigated) and 0.62 (rainfed). The agreement is strongest between regions and weaker within a region, so we present regions first and provinces in tiers.

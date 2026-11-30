@@ -135,7 +135,7 @@ Train on events before 2023. Test on 2023-24 (D10, D34).
 - [x] **6.5 Typical province loss (mixed model)** | J | `R/25_mixed_model.R` -> `data/processed/province_typical_loss.csv`
   - `lme4::lmer(loss_pct ~ ecosystem + (1 | region/province) + (1 | event))`. Challenger adds `oni_peak * ecosystem`, kept only if its leave-one-event-out score is better (D58, D19). Output per province x ecosystem: typical loss, 80% interval, tier (likely high / uncertain / likely low), and the raw mean next to it so real hotspots are not hidden by pooling.
   - Done when: leave-one-event-out RMSE is printed for the model and 3 baselines (0, province own mean, region mean), 80% interval coverage is printed, split-half reliability of province estimates is printed (early vs late and 200 random halves), 2023-24 is reported as a retrospective case study, region estimates are printed, and `MODEL.md` states plainly that next-event province hits cannot be forecast (D58).
-- [ ] **6.6 Satellite check** (may slip) | J | `R/31_vhi_check.R` -> `data/raw/vhi/`, `data/processed/vhi_quarterly.csv`
+- [x] **6.6 Satellite check** (may slip) | J | `R/31_vhi_check.R` -> `data/raw/vhi/`, `data/processed/vhi_quarterly.csv`
   - NOAA STAR rice-masked weekly VHI by province, 1987-2025, mapped to 1987 parents. Quarterly mean and anomaly vs 1991-2020 (D59). A check only, never a model input. Numbered 31 so `run_all.R` runs it after 6.5.
   - Done when: VHI covers at least 65 parents, the within-event correlation of VHI anomaly with `loss_pct` is printed by ecosystem, and the province typical loss from 6.5 is compared with typical VHI anomaly (rank correlation printed).
 
