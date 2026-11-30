@@ -148,7 +148,7 @@ Train on events before 2023. Test on 2023-24 (D10, D34).
 - [x] **7.2 Priority lists** | T | `R/27_priority.R` -> `data/processed/priority_lists.csv`
   - Main: z(tonnes at risk) + z(% loss) + z(poverty), equal weights. Alternates: by tonnes at risk, by % loss, by tonnes at risk x poverty. Robust list: provinces in 3 or more of the 4 lists. Every list is built for every scenario (D37).
   - Done when: all lists are printed for the 2.6 scenario, the robust list is printed, and each list has exactly 10 provinces per scenario (`stopifnot`).
-- [ ] **7.3 Quadrant chart and top-10 map** | T | `R/28_quadrant_map.R` -> `output/figures/5.5*`
+- [x] **7.3 Quadrant chart and top-10 map** | T | `R/28_quadrant_map.R` -> `output/figures/5.5*`
   - Quadrant: tonnes at risk vs % loss, median lines, dots colored by poverty, aid label per quadrant (D37). Map: 5 color steps, top 10 labeled (D38).
   - Done when: both figures meet the figure rules and use the project colors (El Niño orange/red, irrigated blue, rainfed brown).
 - [ ] **7.4 Storytelling figures** (may slip) | T | `R/29_story_figures.R` -> `output/figures/`

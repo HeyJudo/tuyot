@@ -649,3 +649,63 @@ This file explains every statistics and model step, one entry per task in `ROADM
   - The draw loop was slow and 1,000 draws were noisy. Fixed: vectorized, 5,000 draws.
 - In plain words: we ranked provinces four ways: by tonnes lost, by % of harvest lost, by tonnes weighted by poverty, and by a mix of all three. Iloilo, Cotabato, Maguindanao, Zamboanga del Sur, Zamboanga del Norte and Bohol make the top 10 in almost every way of ranking and in most redraws, so they are the firm first priorities. Ranks 8-10 could easily swap with the next four, so they are a shortlist, not a final answer. Nueva Ecija is on the list only because it grows so much rice. Its farms lose a small share and it is not poor.
 - Panel question: "Why should we trust your top 10 if the estimates are uncertain?" Answer: we don't present an exact top 10. We redrew the typical losses 5,000 times within their uncertainty and counted how often each province stays in. Six provinces stay in 60-100% of the time under every ranking, which is the firm core. Ranks 8-14 trade places, so we show them as a margin.
+
+### 7.3 Quadrant chart and top-10 map
+- Script: `R/28_quadrant_map.R` (runs in seconds)
+- Input -> output: `priority_lists.csv`, `boundaries_1987.geojson` -> `output/figures/5.5a_priority_quadrant.png`, `output/figures/5.5b_priority_map.png`
+- What it does: draws the headline main priority list (typical El Niño, 7.2) two ways.
+  - 5.5a is a quadrant chart of tonnes at risk against % loss, colored by poverty.
+  - 5.5b is a province map shaded by priority score, with the top 10 labeled.
+- Decisions:
+  - D37 and D14: the quadrant at median lines with aid labels.
+  - D38: 5 color steps and top 10 labeled on the map.
+  - D73: firm core plus margin, draw shares not 2027 odds.
+  - D74 (new): the axis, gain band, colors, score bands and aid label wording below.
+  - Wilke Ch 3 (log scale for skewed amounts), Ch 4 and Ch 19 (sequential palettes, no reuse of a project hue for another variable), Ch 15 (5 classes, no counts on a choropleth) and Ch 20 (direct labels) shaped the figures.
+  - No new package.
+- How it works:
+  - 5.5a:
+    - x = typical % loss (negative = gain). y = tonnes at risk on a log scale (skewness 2.03).
+    - Dashed lines at the medians of 69 provinces: 5,165 t and 7.25%.
+    - The 4 provinces with a typical gain (Leyte, Northern Samar, Southern Leyte, Surigao del Norte, 2.0k to 13.6k t gained) cannot go on a log axis. They sit as triangles in a grey band marked "not to scale".
+    - Dots are colored by 2023 poverty in 5 purple steps. Purple is not used for any other variable (orange = El Niño, blue = irrigated, brown = rainfed).
+    - The top 10 carry rank numbers, with a key in the margin.
+    - Each quadrant has an aid type, marked on the chart as illustrative.
+  - 5.5b:
+    - Provinces are shaded by main score (z-sum, 0 = average province) in 5 bands: 2.5 or more "firm core", 1.5 to 2.5 "margin", 0 to 1.5, −1.5 to 0, below −1.5.
+    - Orange sequential. The 4 unranked provinces are grey and marked "no dry-season rice series".
+    - The top 10 are labeled with rank, name and draw share, on leader lines that do not cross.
+- Rows and counts:
+
+  | Step | Printed counts |
+  |---|---|
+  | Priority list | 1,104 rows, 0 missing in key columns |
+  | Typical main list | 1,104 → 69, 0 missing `top10_share` |
+  | Quadrants (all / top 10) | large and severe 25 / 9, large and milder 10 / 1, smaller and severe 10 / 0, smaller and milder 24 / 0 |
+  | Poverty bands | under 10%: 17, 10-20%: 27, 20-30%: 12, 30-40%: 11, 40% or more: 2 |
+  | Map join | 73 boundaries + 69 ranked → 73, 4 unranked (Sulu, Batanes, Basilan, Tawi-tawi) |
+  | Score bands | 2.5 or more: 7, 1.5 to 2.5: 8, 0 to 1.5: 14, −1.5 to 0: 24, below −1.5: 16, unranked: 4 |
+
+- Checks: `stopifnot` on:
+  - 69 unique provinces ranked 1 to 69, with `top10` equal to rank 10 or better;
+  - no missing values in the plotted columns or the boundary names;
+  - every point inside the axis limits, and no loss falling into the gain band;
+  - the boundary join covering all 69;
+  - every ranked province getting a band;
+  - the label layout naming exactly the top 10.
+- Figure 5.5a caption: "Typical El Niño palay at risk in the 2027 dry season against % of harvest lost, one dot per province, colored by poverty. 9 of the main top 10 fall in the large and severe quadrant. Nueva Ecija (8) is large but milder."
+- Figure 5.5b caption: "Main priority score by province. The darkest band is the firm core of 7 provinces: Iloilo, Zamboanga del Norte, Maguindanao, Cotabato, Zamboanga del Sur, Bohol, Sultan Kudarat. Percentages are how often each stays in the long-run top 10 across 5,000 redraws, not 2027 odds."
+- Review (Antigravity Gemini 4 Neon): reproduced both PNGs byte for byte. It confirmed the list and basis, medians, quadrant and poverty counts, the map join and all 10 labels against 7.2, and that both palettes are colorblind-safe. It found:
+  - Two leader lines crossed, and Masbate's line dragged across the islands. Fixed: labels placed by side, Maguindanao above Cotabato.
+  - Rank steps made noisy middle ranks look like tiers, and gave the 4 contenders the core's color. Fixed: score bands. The darkest band is now exactly the 7-province firm core, and the margin band holds ranks 8-10 plus the 4 contenders plus Occidental Mindoro.
+  - The aid labels read as policy commands, and the quadrants mix poverty levels. Fixed: softer wording, an "illustrative, not model output" note, and poverty left to the dot color.
+  - Label "7" touched dot "5". The gain strip looked like part of the log axis, and the sign of the x axis was unclear. Fixed: label moved, separate grey band, axis line drawn from 10 up, x = 0 line, axis title "negative = gain".
+  - The palest fills nearly vanished on white. Fixed: the darker 5 of each 6-class palette, and grey borders on the map.
+  - One check was true by construction, and the limit guards were missing. Fixed.
+  - Nits: draw order, median values, legend labels, text size and "not 2027 odds" wording. Fixed.
+- Limitations:
+  - The quadrant medians are relative: half the provinces are "large" by definition.
+  - The aid types are a judgment based on loss being mostly area not harvested (4.2). They are not tested.
+  - The map shades whole provinces, so large provinces look more important than their score alone.
+- In plain words: the quadrant chart sorts provinces by two questions: how much rice is at risk, and how big a share of the harvest. The top-right corner, large and severe, holds 9 of the top 10, so they need help before planting. The map shows the same list on the country: the firm core is in Mindanao (SOCCSKSARGEN, Maguindanao, the Zamboangas) plus Iloilo and Bohol in the Visayas.
+- Panel question: "Why is Nueva Ecija in your top 10 if its farms lose so little?" Answer: it is the biggest rice producer, so even a 6% loss is 68,000 t, the second largest in tonnes. The quadrant chart shows that it sits in the "large, milder" corner, where the response is to watch national supply and irrigation water, not emergency farm aid.
