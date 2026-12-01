@@ -76,7 +76,7 @@ National 1998 palay output fell 24.1% ([USDA FAS, 1999](https://apps.fas.usda.go
 | Early outside response | FAO provided rice and vegetable seed and fertilizer to over 60,000 farm households in Mindanao and Central Luzon ([World Bank, 2019](https://documents1.worldbank.org/curated/en/238871554203173760/pdf/Striking-a-Balance-Managing-El-Ni%C3%B1o-and-La-Ni%C3%B1a-in-Philippines-Agriculture.pdf)). | Verified |
 | More irrigation and better tools since 1998 | DA says the country has since expanded irrigation, improved varieties, weather monitoring and crop calendars ([DA, Nov 2026](https://www.da.gov.ph/da-strengthens-rice-production-safeguards-ahead-of-intensifying-el-nino)). | Agency claim. No hectare series checked. |
 | Different El Niño "flavor" | 1997-98 was dominated by Eastern Pacific dynamics, while 2015-16 mixed Eastern and Central Pacific dynamics ([Paek et al., 2017](https://www.ess.uci.edu/~yu/PDF/Paek-Yu-Qian.GRL.2017.pdf)). | Verified for the ocean. **Not verified** for Philippine rainfall or rice. Present as a hypothesis only. |
-| Our own measurement | The run starts in 2015 Q2, so it covers quarters before the damage; our Layer 2 event metric already restricts loss strictly to Q1-Q2. | Pipeline design (`PIPELINE.md → 4.2`) |
+| Our own measurement | The run starts in 2015 Q2, so it covers quarters before the damage; our Layer 2 event metric already restricts loss strictly to Q1-Q2. | Pipeline design (`PIPELINE.md → Section 4`) |
 
 Defense line: no source splits the gap among these factors. This is why H3 uses "associated with" (not "causes") and why the ONI-scaled what-if failed out-of-sample validation.
 
