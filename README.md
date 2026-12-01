@@ -48,6 +48,6 @@ Install R 4.6+ and run `R/run_all.R` from the project root. Script `R/00_package
 - `findings.md` — Single source of truth for results, priority lists, figure index, and Panel Q&A study sheet
 - `PIPELINE.md` — Clean Dataset Summary, 5-step OSEMN walkthrough, key data-cleaning fixes, and full Data Dictionaries (`layer1.csv`, `layer2.csv`)
 - `MODEL.md` — Clean Model Card, 9 Judgment Calls, statistical tests, validation summary, VHI check, and 2027 exposure/priority methodology
-- `RESEARCH.md` — Unified external research: climate/agronomic mechanisms, 2026–27 live updates, APA 7 citations (Part 1), and historical El Niño aid records 1997–2026 (Part 2)
+- `RESEARCH.md` — Unified external research: climate/agronomic mechanisms, 2026–27 live updates, APA 7 citations (Part 1), and curated historical El Niño aid highlights & 2026–27 announcements (Part 2)
 - `ROADMAP.md` — Project phases, definition of done, and task status
-- `docs/decisions.md` & `docs/dev-logs/` — Behind-the-scenes dev decision log (`D01`–`D75`) and full task-by-task build logs (`pipeline-build-log.md`, `model-build-log.md`)
+- `docs/decisions.md` & `docs/dev-logs/` — Behind-the-scenes dev decision log (`D01`–`D75`), full build logs (`pipeline-build-log.md`, `model-build-log.md`), and full 8-province 1997–2026 aid archive (`aid-archive-1997-2026.md`)

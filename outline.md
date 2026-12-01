@@ -83,7 +83,7 @@ Keep the paper and Thursday presentation moving through one clear narrative arc�
   - El Niño hits Philippine provinces unevenly across climate types and irrigation systems.
   - Existing tools (PAGASA drought outlooks, DA priority lists) track meteorological drought or broad crop exposure, but no public formula combines 39 years of provincial rice loss, uncertainty, and poverty into a ranked priority list.
   - Historical aid records show assistance reached hotspots in past events, but flat caps (e.g., ₱50M presidential grants covering <46% of Iloilo's affected farmers in 2024) and slow post-onset payouts (delays up to Oct 2024–Feb 2025; the 2016 Kidapawan gap) make pre-positioning critical.
-- **Where to Get It:** `RESEARCH.md → Part 2 (2.1 Bottom Line & 2.3 Allocation, Timing, Insurance & Regional Contrast)`, `findings.md → Section 7 (Aid Context)`.
+- **Where to Get It:** `RESEARCH.md → Part 2 (2.1 Bottom Line, 2.2 Case Highlights & 2.3 Systemic Takeaways)`, `findings.md → Section 7 (Aid Context)`.
 - **Guardrails:** Verify every peso/recipient count from `RESEARCH.md → Part 2` against its inline link before final submission.
 
 ### 1.3 Research Question, Objectives, and Scope
@@ -96,7 +96,7 @@ Keep the paper and Thursday presentation moving through one clear narrative arc�
 ### 1.4 Stakeholders (Who Benefits)
 - **Story Beat:** Connect the analysis to the real institutions making 2026–27 decisions.
 - **What to Write:** Brief bullets on how each uses the outputs: **DA** (seed/input pre-positioning & national supply watch), **NIA** (reservoir release & dry-season irrigation scheduling), **PCIC** (crop insurance enrollment & fast claims), **NDRRMC / DSWD** (anticipatory social protection), **LGUs & Farmers** (planting calendar & crop-switching decisions).
-- **Where to Get It:** `RESEARCH.md → Part 2 (2.3 Allocation)` & `RESEARCH.md → Part 1 (1.2.1 Area harvested)`.
+- **Where to Get It:** `RESEARCH.md → Part 2 (2.3 Systemic Takeaways)` & `RESEARCH.md → Part 1 (1.2.1 Area harvested)`.
 
 ---
 
@@ -329,14 +329,14 @@ Keep the paper and Thursday presentation moving through one clear narrative arc�
 ### 6.4 Future Work
 - **Story Beat:** Show awareness of next-level data science extensions.
 - **What to Write:** Concise bullet list of concrete extensions: IBTrACS typhoon tracks, SPEI drought index & ERA5-Land soil moisture, PAGASA/C3S seasonal forecast integration, PhilRice PRiSM satellite rice-area maps, linked DA/PCIC/NIA beneficiary-to-loss ledgers (by irrigated vs. rainfed), and a display-only web dashboard reading static JSON/GeoJSON exported from R (keeping all analysis strictly inside R).
-- **Where to Get It:** `MODEL.md → Section 2 (Intended vs. Out-of-Scope Uses)`, `RESEARCH.md → Part 2 (2.5 Gaps)`.
+- **Where to Get It:** `MODEL.md → Section 2 (Intended vs. Out-of-Scope Uses)`, `RESEARCH.md → Part 2 (2.5 Evidence Gaps)`.
 
 ---
 
 ## Back Matter
 
 ### References (APA 7)
-- **Where to Get It:** `RESEARCH.md → Part 1 (1.4 APA 7 References)` (8 academic & policy references with DOIs/URLs) + `PIPELINE.md → Section 2 (Data Sources)` (official PSA OpenSTAT, NOAA CPC, CHIRPS, faeldon/NAMRIA PSGC, and NOAA STAR VHI sources) + inline primary links from `RESEARCH.md → Part 2 (2.6 Full Source List)`.
+- **Where to Get It:** `RESEARCH.md → Part 1 (1.4 APA 7 References)` (8 academic & policy references with DOIs/URLs) + `PIPELINE.md → Section 2 (Data Sources)` (official PSA OpenSTAT, NOAA CPC, CHIRPS, faeldon/NAMRIA PSGC, and NOAA STAR VHI sources) + inline primary links throughout `RESEARCH.md → Part 2 (2.1–2.4)`.
 - **Pre-Submission Check:** Verify the 3 bold items flagged in `RESEARCH.md → Part 1 (1.4)` (David et al. 2007 full author list, World Bank cover year, Paek et al. 2017 volume/pages if cited) and verify any `RESEARCH.md → Part 2` figures cited in Sections 1 or 6.
 
 ### Appendix A. Code Repository and Reproducibility Guide
