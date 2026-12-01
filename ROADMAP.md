@@ -157,13 +157,13 @@ Train on events before 2023. Test on 2023-24 (D10, D34).
 
 ## Phase 8. Handoff
 
-- [ ] **8.1 PIPELINE.md and MODEL.md** | J
+- [x] **8.1 PIPELINE.md and MODEL.md** | J
   - Done when: every ticked task has an entry, `PIPELINE.md` has a data dictionary for `layer1.csv` and `layer2.csv`, and `MODEL.md` covers inputs, target, high-risk definition, train/test split, metrics and judgment calls (500 t, -10%, 3-year window, equal weights).
-- [ ] **8.2 findings.md** | T
+- [x] **8.2 findings.md** | T
   - Done when: it has key numbers, every top-10 list, a supported / not supported verdict for H1-H4 with the p-value or metric behind each, and the units stated (palay or milled) for every number (D16).
-- [ ] **8.3 R screenshots** | T | `output/figures/`
+- [x] **8.3 R screenshots** | T | `output/figures/`
   - Done when: every Section 5 subsection has its screenshots, named by subsection.
-- [ ] **8.4 Clean run** (may slip) | J | `R/run_all.R`
+- [x] **8.4 Clean run** (may slip) | J | `R/run_all.R`
   - Done when: deleting `data/processed/` and running `run_all.R` rebuilds every output with the same printed counts.
 
 ## Phase 9. Website (extra, not required by the brief)

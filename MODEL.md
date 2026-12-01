@@ -10,13 +10,79 @@ This file explains every statistics and model step, one entry per task in `ROADM
 - **Pseudo-replication**: counting rows as independent evidence when they share one cause. All provinces in an event share one `oni_peak`, so 1,267 rows carry only 11 strength values.
 - **Mixed model**: a regression with extra terms for groups (events, provinces). It lets each group have its own level, so the p-value counts events, not rows.
 
+---
+
+## Model Card & Methodology Overview
+
+### Primary research question (D58)
+
+"Which provinces and regions typically lose the most rice when El Niño hits, and where should help go first in 2026–27?" The modeling pipeline estimates each province's and region's **typical** El Niño dry-season palay loss with uncertainty (`80%` intervals and tiers), then combines typical exposure with 2023 poverty to prioritize pre-positioned aid. It explicitly does **not** claim to forecast which individual province will be hit hardest in the next single El Niño event.
+
+### Model specification summary
+
+- **Regression (`lm`, 6.1) and decision tree (`rpart`, 6.2) inputs:** `oni_peak * ecosystem + irrigated_share`, where `irrigated_share` is each province's mean irrigated share of harvested area over the 3 calendar years strictly before the event (`D32`, `D61b`).
+- **Typical-loss hierarchical mixed model (`lmer`, 6.5, kept):** Fit separately by farm type (754 irrigated rows; 513 rainfed rows) as `loss_pct ~ 1 + (1 | region/province) + (1 | event_id)` over the 11 events from 1991–92 to 2023–24 (`D66`). Partial pooling shrinks noisy province averages toward their region's mean while accounting for shared event-level shocks.
+- **Explicit input exclusions:**
+  - **CHIRPS rainfall (`D07`):** Explains the drought mechanism and runs the typhoon wet-shock check (`D46`) only; excluded from models because future rainfall is unknown at prediction time.
+  - **2023 provincial poverty (`D08`):** Used in the composite priority ranking (`7.2`) only; measures household vulnerability rather than agronomic yield loss.
+  - **NOAA STAR rice-masked VHI (`D59`):** Used as an independent satellite check of historical and typical loss maps (`6.6`) only; observed during the event, never as a predictor.
+- **Target (`D57`):** `loss_pct = 100 × sum(actual − expected) / sum(expected)` summed over each event's dry-season (`Q1–Q2`) quarters, matching both the El Niño harvest lag (`D05`) and the 2027 `Q1–Q2` forecast window (`D36`).
+- **High-risk definition (`D33`):** `loss_pct <= -10%` from observed event loss (never built from inputs, `D11`). High risk is **not** rare: **46.5%** of training rows (1,150 rows) and **46.2%** of 2023–24 test rows (54 of 117) cross `-10%`, and **27.1%** of rows cross `-10%` even in neutral years (`6.2`). Consequently, the `<15%` rare-class weighting rule stayed off in every fold (`6.2`, `6.4`).
+
+### Validation design and baselines
+
+All predictive checks split by whole El Niño event rather than random rows, because provinces in the same event share one climate shock (`D34`).
+
+- **Event-level 2023–24 holdout (`D34`):** Train on 10 events (1991–92 to 2019–20; 1,150 rows), test on 2023–24 (117 rows: 68 irrigated, 49 rainfed).
+- **11-fold leave-one-event-out (LOEO, `D10`, `D65`):** Hold out each of the 11 events (1,267 rows total) in turn, refitting every model and nested event-fold tree pruning (`D63`) on the other 10 events.
+- **8-event forward-only check (`D65`):** Predict each event from 2002–03 to 2023–24 strictly from earlier events (926 held-out rows; 923 scored with prior province history).
+- **Uncertainty and stability checks (`D58`, `D66`, `D73`):** 80% next-event interval coverage in LOEO (`77.5%`) and forward-only (`84.5%`), split-half rank reliability (early 5 vs. late 6 events and 200 random 5/6 splits), independent satellite VHI validation (`6.6`), and a **5,000-draw covariance simulation** of typical losses to test priority-list stability (`7.2`).
+- **Honest baselines (`D34`, `D58`, `D64`, `D65`):** Predict 0 (no loss), farm-type mean (2 numbers: irrigated mean and rainfed mean), region mean (LOEO RMSE `29.6`, forward-only `27.5`), province own-past mean (in LOEO: province mean of the other events), and size-only top-10 (ranking provinces strictly by expected harvest for `6.3`, which matches `lm`'s 5 of 10 hits with the exact same 10 provinces).
+
+### Model performance summary
+
+Continuous models are scored in dry-season `loss_pct` error points (RMSE / MAE; lower is better). The classification tree is scored on high-risk (`<= -10%`) balanced accuracy and recall (higher is better).
+
+| Model / Baseline | 2023–24 Holdout | LOEO (11 events) | Forward-only (8 events) | Verdict |
+|---|---|---|---|---|
+| Predict 0 (reference) | RMSE 21.92 (MAE 16.09) | RMSE 32.02 / MAE 22.16 | RMSE 27.88 | Reference; beats `lm` and own-past mean on 2023–24 |
+| Farm-type mean (2 numbers) | RMSE 21.1 | RMSE 30.12 / MAE 20.43 | RMSE 26.91 | Honest bar; beats `lm` and raw province mean overall |
+| Province own-past mean | RMSE 26.37 (MAE 18.41) | RMSE 30.25 / MAE 20.39 | RMSE 29.73 | Too noisy in raw %; worse than predict 0 forward-only |
+| Regression (`lm`) | RMSE 23.56 (MAE 17.38) | RMSE 30.48 / MAE 20.85 | RMSE 28.21 | Fails vs. farm-type mean; kept for H3/H4 inference only |
+| Pruned `rpart` tree (1 split) | Bal. acc. 0.455 / Recall 0.370 | Bal. acc. 0.563 / Recall 0.502 | Bal. acc. 0.575 | Rejected; trails province-history rule in 11/11 LOEO folds |
+| Per-farm-type `lmer` (**kept**) | RMSE 23.4 | RMSE 29.2 / MAE 19.6 | RMSE 26.6 | **Kept**; best across LOEO (10/11) & forward-only (6/8) |
+| `lmer + ONI` challenger (**rejected**) | — | RMSE 29.5 / MAE 20.2 | RMSE 27.9 | **Rejected**; ONI hurts error (worst in 2015–16); what-if only |
+
+### Intended use vs. out-of-scope uses
+
+- **Intended use:** Estimating typical province and region El Niño dry-season palay losses with uncertainty (`80%` intervals and tiers), sizing national typical exposure for 2027 `Q1–Q2`, and prioritizing a firm core plus margin of provinces for pre-positioned agricultural preparedness and relief.
+- **Out-of-scope uses:** Predicting which specific province will suffer the worst loss in a single upcoming El Niño (`D58`), reading priority redraw shares as 2027 hit probabilities (`D73`), treating unvalidated ONI 2.4 / 2.6 / 3.0 what-if scalings as forecasts (`D68`), ranking provinces by 2023 poverty point estimates alone (`D45`), or assuming unranked provinces (Basilan, Batanes, Sulu, Tawi-tawi) are safe (`D73`).
+
+---
+
+## Key Judgment Calls & Rationale
+
+| Judgment call | Rule / choice | Rationale & safeguard | Decisions |
+|---|---|---|---|
+| `500 t` harvest floor | Drop per-quarter series with 39-year median `< 500 t` or `> 10%` blank; blank Layer 1 `anomaly_pct` where `expected_t < 500 t`; drop Layer 2 rows where summed `expected_t < 500 t × n_quarters`. | Prevents tiny bases from exploding % swings (up to `+219,900%` in Layer 1 and `+3,898%` in Layer 2). Keeps `99.86%` of harvest (`D52`); Layer 1 floor blanks `634` rows (`0.073%` of harvest) and Layer 2 floor drops `30/1,406` rows (`0.016%` of expected tonnes). | D23, D52, D56, D61a |
+| `-10%` high-risk cutoff & `<15%` weight rule | Define `high_risk` as observed `loss_pct <= -10%`; apply extra class weight only if high-risk share `< 15%`. | Observed-loss labels avoid circularity (`D11`). Actual share is `46.5%` in training (`46.2%` test; `27.1%` neutral), so weighting stayed off in every fold (`6.2`, `6.4`). Evaluated with recall, balanced accuracy, and confusion matrices. | D33 |
+| 3-year pre-event `irrigated_share` | Province irrigated ÷ total harvested area across kept Layer 1 series, averaged over the 3 calendar years strictly before the event's first year. | Event-time share leaks the answer because rainfed fields go unplanted during El Niño (`D32`); area avoids mixing in yield. `stopifnot()` enforces strictly pre-event years; leaves 1987–88 blank (`< 0.01` RMSE impact from kept-series filter). | D32, D61b |
+| 1994 calendar step & 1987–89 flat edges | Select per-series expected harvest among linear, linear + 1994 step, and loess by LOYO RMSE on neutral years; hold edges flat outside neutral span and clamp negative fits to `0`. | National Q2–Q3 share jumped around 1994 (`30%` to `38%`); the step wins `86/480` series and cuts Q2 neutral bias (`-7.9%/+11.0%` to `-3.3%/+4.3%`). No Q1–Q2 is neutral before 1990, so flat edges stop backward slopes sending 74 series to `0 t`. 1994 was chosen visually and is flagged as a judgment call. | D54, D55 |
+| 11-event main scope (drop 1987–88) | Event-level analyses (5.2 map, 5.4 H2, 6.1–6.6 models & VHI) use the 11 events from 1991–92 to 2023–24; events before 1998 are flagged `less_certain`. | 1987–88 has no pre-event `irrigated_share` (`D61b`) and rests on flat-edge baselines (`D54`), creating fake rainfed gains up to `+600%` that halve H2 (`-4.89` vs. `-12.15` pts) and erase 10/11 likely-high tiers (`6.5`). Both 12-event and 9-event (no pre-1998) sensitivities are printed alongside main results. | D60, D66, D70 |
+| Q1–Q2 dry-season event window | Measure `loss_pct` over each event's Q1–Q2 quarters only while keeping `oni_peak` as the peak 3-month ONI feeding the whole run (`D60`). | Summing all quarters in long runs diluted damage (e.g., 2015–16 across 6 quarters appeared as `-4.9%`). Q1–Q2 matches the dry-season damage lag (`D05`) and the 2027 `Q1–Q2` forecast window (`D36`), aligning training and target quantities. | D57 |
+| Per-farm-type `lmer` & exact `w'Sw` intervals | Fit separate irrigated and rainfed mixed models; build typical 80% intervals from exact joint covariance `S` and national intervals via `w'Sw` at 2025 neutral-trend harvest. | Rainfed variance is ~2× irrigated (`residual SD 35.1 vs. 23.2`), so one shared model distorted irrigated tiers and raised AIC by `94`. Exact `w'Sw` avoids ~30% wider province intervals and `2.75×` too-wide summed national intervals (`7.1`). Prints the correlation-1 worst case (`458,915–1,095,418 t`) and replayed one-event spread (`0.30–1.26 Mt` middle 80%). | D66, D72 |
+| Validated typical loss vs. ONI what-if | Report validated typical El Niño loss as the single 2027 headline across ONI 2.4 / 2.6 / 3.0; show ONI-scaled numbers below as an unvalidated what-if using 6.1 H3 slopes from mean ONI `1.413`. | The `lmer + ONI` challenger failed validation (`LOEO 29.5 vs. 29.2`; `forward-only 27.9 vs. 26.6`) because record ONI 2015–16 (`2.59`) lost far less than 1997–98 (`2.37`). Honors `D19` while still showing directional H3 sensitivity (`p = 0.025`, largely 1997–98) and labeling ONI `3.0` as extrapolation. | D68 |
+| Equal priority weights + rank-sum & 5,000 redraws | Main score = `z(tonnes at risk) + z(% loss) + z(poverty)` with equal weights; pair with 3 alternate lists, a robust list (`>= 3/4`), a rank-sum check, and 5,000 covariance redraws. | Equal weights are transparent but arbitrary; tonnes is right-skewed (`skewness 2.03`) and `% loss` enters twice (`38.6%` of score variance). Rank-sum keeps `9/10` (dropping only Nueva Ecija, present via size alone), and 5,000 redraws separate the firm core (ranks 1–7 in `70–100%` of draws; 6 core provinces robust in `60–95%`) from the margin (ranks 8–14, `26–50%`), respecting PSA's poverty caution (`D45`). | D37, D45, D73 |
+
+---
+
 ## Phase 5. Statistical tests
 
 ### 5.1 Exploratory data analysis
 - Script: `R/16_eda.R`
 - Input -> output: `data/processed/layer1.csv` and `data/processed/events.csv` -> three PNGs listed below.
 - What it does: It sums actual palay production by calendar quarter for the national time series and shades the El Niño harvest quarters. For the other charts, it sums actual and expected tonnes within each plotted group, then calculates `100 × (actual / expected − 1)`.
-- Decisions: Use the historical scope in [D20](docs/decisions.md) and the filtered Layer 1 series in D52. These series represent 99.86% of production over 1987–2025, as documented in `PIPELINE.md`. The before and after stages each use the immediately adjacent quarter. The during stage uses all quarters in the event. The first event has no before observation because 1986 Q4 falls outside the record. 2020 Q1 sits between back-to-back events (after 2018-19 and before 2019-20), so it is dropped rather than counted twice (D70). The farm-type chart pools all El Niño quarters, while Task 5.4 compares dry-season event losses within provinces.
+- Decisions: Use the historical scope in D20 and the filtered Layer 1 series in D52. These series represent 99.86% of production over 1987–2025, as documented in `PIPELINE.md`. The before and after stages each use the immediately adjacent quarter. The during stage uses all quarters in the event. The first event has no before observation because 1986 Q4 falls outside the record. 2020 Q1 sits between back-to-back events (after 2018-19 and before 2019-20), so it is dropped rather than counted twice (D70). The farm-type chart pools all El Niño quarters, while Task 5.4 compares dry-season event losses within provinces.
 - Rows:
 
   | Step | Printed counts |
@@ -180,6 +246,8 @@ This file explains every statistics and model step, one entry per task in `ROADM
 - In plain words: If El Niño labels were handed to random years, a gap as negative as the real one would appear in about 3 of 100 tries (one-sided). Drop the three flawed 1987–89 years, or weight provinces by harvest size, and it appears in fewer than 1 in 1,000. So H1 holds when climate timing is treated honestly, but the year shuffle gives weaker evidence than the paired t-test.
 - Limitation: Assumes year blocks can be swapped. It breaks runs that span two years, and the expected-harvest model stays fixed during the shuffle. With 1987–89 the yearly anomalies are autocorrelated (lag-1 0.45 vs 0.08 from 1990), which breaks that assumption for the main row.
 - Panel question: "Why is your permutation p-value so much bigger than the t-test's?" Answer: the t-test treats 71 provinces as 71 independent results. But every province gets the same El Niño years, so the real sample is closer to 39 years. Shuffling whole years respects that. The one-sided p is 0.028 on all years, and 0.0004 without the three years whose baseline we know is flawed.
+
+---
 
 ## Phase 6. Models and validation
 
@@ -469,6 +537,8 @@ This file explains every statistics and model step, one entry per task in `ROADM
   I reran the script and got the reviewer's numbers: mean event r 0.259 / 0.218, map r 0.677 / 0.618.
 - In plain words: satellites measure how stressed the rice looks from space, with no input from farmer harvest reports. In every one of the 11 El Niños, irrigated rice lost more in provinces where the satellite saw more stress. Rainfed agreed in 8 of 11. The provinces our model calls typical hotspots also look most stressed from space, mainly at the regional level (Mindanao's SOCCSKSARGEN, Central and Western Visayas). This confirms the map from a second source. It does not forecast the next event.
 - Panel question: "How do you know the PSA losses are real and not a reporting artifact?" Answer: an independent satellite index agrees. Within each El Niño, provinces with more crop stress lost more (r about 0.25, positive in 11 of 11 irrigated events). Province typical losses rank with typical stress at r 0.68 (irrigated) and 0.62 (rainfed). The agreement is strongest between regions and weaker within a region, so we present regions first and provinces in tiers.
+
+---
 
 ## Phase 7. 2026-27 scenarios and priority
 

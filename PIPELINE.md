@@ -25,6 +25,41 @@ Every script is numbered in run order (`R/00_...R`, `R/01_...R`). `R/run_all.R` 
 - **Parent province**: a province as it existed in 1987. Provinces split since then are added back into their parent so every series runs unbroken from 1987 (D12).
 - **ONI**: NOAA's El Niño index, how much warmer than normal one patch of the Pacific is over 3 months, in °C.
 
+---
+
+## Dataset Summary
+
+This datasheet overview summarizes every source, boundary rule, coverage limit, and software requirement in the pipeline. Complete column-by-column schemas appear in **Data Dictionaries** at the end of this file (ready for Section 2.5 or Appendix B of the paper).
+
+### Data sources
+
+| Source | Provider and ID | Coverage | Role in pipeline | Frozen raw snapshot |
+|---|---|---|---|---|
+| Palay production and area harvested | PSA OpenSTAT `0012E4EVCP0` (tonnes), `0022E4EAHC0` (hectares) | 1987-2025, quarterly, irrigated and rainfed | Core outcome and area/yield split (D20, D22) | `psa_production.csv`, `psa_area.csv` (PSA update 2026-10-29) |
+| Conventional Oceanic Niño Index (ONI) | NOAA CPC `oni.ascii.txt` (ERSSTv6) | 1950-2026, overlapping 3-month seasons (1987-2025 used) | Lagged ENSO phase labels and event peak strength (D25, D41) | `oni.ascii.txt` (NOAA update 2026-11-03) |
+| Monthly gridded rainfall | CHIRPS v2.0 via NOAA ERDDAP `chirps20GlobalMonthlyP05` | Jan 1987-Feb 2025, 0.05° (~5 km) Philippines box | Drought mechanism explanation and `wet_shock` check; never a model input (D07, D26, D46) | `chirps_ph_monthly.nc` (135.54 MB) |
+| Province boundaries | faeldon/philippines-json-maps (NAMRIA/PSA PSGC 3Q 2026, release v1.1.1, commit `680e32e`) | 18 regions, 88 shapes (82 provinces + 6 non-provinces) | Dissolved to 73 parent provinces for rainfall extraction and maps (D12, D27, D40) | `data/raw/boundaries/` (18 GeoJSON files) |
+| Provincial poverty (2023) | PSA OpenSTAT Table 2 `0031F3DF020` (%), Table 6 `0111F3DF060` (poor, '000) | 2023 full-year, national + 18 regions + 89 areas | Priority-score vulnerability layer only; never a loss predictor (D08, D28, D45) | `poverty_2023.csv` (PSA update 2026-08-03) |
+| Per-capita rice consumption | PSA OpenSTAT `0011E5EPCC1` (Survey of Food Demand) | 5 survey periods; latest 2015-2016 national = 109.874 kg/person/yr milled | Converts milled tonnes at risk to people-fed equivalents (D16, D36, D43; paired with 128.43 kg available, D47) | `rice_consumption.csv` (PSA update 2026-07-27) |
+
+- **Independent satellite check (outside Phase 1):** NOAA STAR rice-masked weekly Vegetation Health Index (VHI, 1987-2025, 82 provinces) is extracted and evaluated as an independent check of the loss map in `MODEL.md → 6.6` (`R/31_vhi_check.R`, `data/processed/vhi_quarterly.csv`). It is never a model input (D59, D69).
+
+### Scope and coverage
+
+- **Time span:** 1987-2025 (39 calendar years, 156 quarters). PSA 2025 values are preliminary; 2026 is excluded because harvests are incomplete and an El Niño is underway (D20).
+- **Geography:** 73 parent provinces on 1987 boundaries (10 post-1987 split provinces dissolved back into their parents; Metro Manila/NCR excluded for having no palay data — D12, D48).
+- **Series retention:** 480 of 584 province x quarter x ecosystem series are kept across 71 provinces, retaining **99.86%** of 1987-2025 national palay production. All 104 dropped series had median quarterly production under 500 t (D52).
+- **El Niño events:** 12 events identified matching NOAA's episode rule with identical peaks (D60). Phase 6/7 models and Phase 5 event analyses use the **11 events from 1991-92 to 2023-24**, dropping `1987-88` because it sits on the 1987-89 flat-edge baseline and has no pre-event `irrigated_share` (D54, D61, D66, D70).
+- **Unranked provinces (data gap, not safe):** 4 of 73 parent provinces (`Basilan`, `Batanes`, `Sulu`, `Tawi-tawi`) are unranked in dry-season Q1-Q2 analyses and Phase 7 priority lists for data reasons, not because they are low risk (D73). `Basilan` and `Batanes` have no kept series in any quarter; `Sulu` and `Tawi-tawi` keep rainfed series only in Q3.
+
+### Reproducibility
+
+- **Environment:** R 4.6.1 with 11 CRAN packages installed and verified by `R/00_packages.R`: `tidyverse` 2.0.0, `sf` 1.1.3, `terra` 1.9.60, `rpart` 4.1.27, `rpart.plot` 3.1.5, `lme4` 2.1.0, `lmerTest` 3.2.1, `httr` 1.4.9, `jsonlite` 2.0.0, `readxl` 1.5.0, and `ggtext` 0.2.0.
+- **Frozen raw snapshots:** Raw files are preserved unchanged in `data/raw/` (OneDrive, excluded from git, D44) so external updates cannot alter results; all cleaned tables are committed in `data/processed/`.
+- **Single-command rebuild:** Run `R/run_all.R` from the project root to verify packages and execute every numbered script (`R/00_...R` onward) in order, halting automatically if any `stopifnot` integrity check fails.
+
+---
+
 ## Phase 0. Setup
 
 ### 0.1 Install packages
@@ -34,10 +69,13 @@ Every script is numbered in run order (`R/00_...R`, `R/01_...R`). `R/run_all.R` 
 - Decisions: sf and terra handle the map shapes and the rainfall grid (D26, D27). rpart.plot draws the decision tree (D33). lme4 fits the mixed-model challenger (D33). No new decision.
 - Rows: not applicable. The first run installed sf, terra, rpart.plot and lme4 (plus the packages they depend on). The second run printed "Missing before install: none".
 - Versions: tidyverse 2.0.0, sf 1.1.3, terra 1.9.60, rpart 4.1.27, rpart.plot 3.1.5, lme4 2.1.0, httr 1.4.9, jsonlite 2.0.0, readxl 1.5.0. R 4.6.1.
+- Later additions: `lmerTest` 3.2.1 (Task 6.1, D62) and `ggtext` 0.2.0 (Task 7.4, D75) were added to `R/00_packages.R`, bringing the full environment to 11 packages.
 - Warnings: "package 'sf' was built under R version 4.6.2" (also terra, rpart.plot, lme4). CRAN builds its Windows packages on the newest patch release of R. A patch difference (4.6.1 vs 4.6.2) is harmless.
 - Check: `stopifnot(all(pkgs %in% .packages()))` stops the script if any package did not load.
 - In plain words: before any analysis, one script makes sure every R tool we use is installed and loads. Anyone can rerun the project on a fresh computer by running it first. It prints the versions so the results can be reproduced with the same tools.
 - Panel question: "How would someone else reproduce your results?" Answer: install R 4.6 and run `R/run_all.R`. Script 00 installs the packages and prints their versions, then every later script runs in order.
+
+---
 
 ## Phase 1. Extract (OSEMN: Obtain)
 
@@ -117,6 +155,8 @@ Each script downloads one source and saves it unchanged in `data/raw/`. Nothing 
 - In plain words: this is how much rice an average Filipino eats in a year, about 110 kg, from a PSA household survey. We use it to turn lost tonnes of rice into the number of people that rice would have fed for a year.
 - Panel question: "Why a 2015-2016 number?" Answer: it is the latest in PSA's survey table. Eating habits change slowly. A newer supply-based figure (about 119 kg) would lower people fed by about 8%, which does not change which provinces rank first.
 
+---
+
 ## Phase 2. Transform (OSEMN: Scrub)
 
 This is the cleaning step of ETL. Each source arrives in its own shape: PSA counts by place code and quarter, the map shapes use PSGC codes and today's 82 provinces, rainfall comes as a grid of 5 km cells, ONI comes as overlapping 3-month seasons, and poverty uses its own place list. Phase 2 makes them line up on the same 73 parent provinces and the same 156 quarters (1987 Q1 to 2025 Q4). Blanks stay blank. Nothing is guessed or filled in. The cleaned tables in `data/processed/` are the "Load" step: every later phase and teammate T read only from there.
@@ -188,6 +228,8 @@ This is the cleaning step of ETL. Each source arrives in its own shape: PSA coun
 - In plain words: PSA reports poverty for today's provinces and some cities, so we put the pieces back together into our 73 provinces. We add up poor people and total people first and then divide, so a small split-off province does not count as much as a big one.
 - Panel question: "Why not just average the poverty rates of merged provinces?" Answer: an average treats a small province and a big one as equal. Guimaras (6.5% poor, about 190k people) and Iloilo (15.2%, about 2.6M people) average to 10.9%, but the true share for the two together is 14.6% (D28).
 
+---
+
 ## Phase 3. Layer 1: province x quarter x ecosystem
 
 Layer 1 is one row per province, year, quarter and ecosystem. It sets each harvest next to the harvest that was normal for it, so the gap can be read as El Niño's damage (D04, D09).
@@ -243,6 +285,8 @@ Layer 1 is one row per province, year, quarter and ecosystem. It sets each harve
 - Checks: `stopifnot` on 480 x 39 rows, every join keeping all rows, no repeated keys, no blanks in `expected_t`, `enso_phase` or `poverty_pct`, every `z_score` finite, `anomaly_t` = actual - expected, `anomaly_pct` blank exactly where expected < 500 t, and rain and `wet_shock` blank exactly in 2025.
 - In plain words: Layer 1 is one big table where every row is one province, one quarter and one kind of farm. Each row shows the actual harvest, the harvest we expected, and the gap between them. In normal years the gap averages about 0, which shows our "expected" is fair. In El Niño quarters the average gap is -7%, and 5.8% of them are unusually bad drops, about 3 times the share in normal quarters (1.7%).
 - Panel question: "Why measure the drop in standard deviations as well as in %?" Answer: a 20% drop is ordinary for a province whose harvest swings a lot and alarming for a steady one. The z-score divides each gap by that series' own normal swing, so -2 means unusually bad for that place. We use the swing from years the trend never saw, so the line is not drawn too tight.
+
+---
 
 ## Phase 4. Layer 2: province x ecosystem x El Niño event
 
@@ -325,3 +369,72 @@ Layer 1 is one row per province, year, quarter and ecosystem. It sets each harve
   - no blank `loss_pct` or `oni_peak`.
 - In plain words: Layer 2 has one row per province, farm type and El Niño event, 1,376 rows in all. Each row says how much rice that province lost in the dry-season harvest of that event, against what we expected. The typical row lost 8%. Rainfed farms crossed the -10% line more often than irrigated ones (54% vs 39%). Nationally, most of the loss came from fewer hectares harvested, not from lower yield per hectare.
 - Panel question: "Why is the irrigated share taken from the years before the event instead of the event itself?" Answer: during El Niño, farmers leave dry rainfed fields unplanted, so the event-year share rises because of the drought itself. Using it to explain the loss would let the answer leak into the input. The 3 years before show how protected the province was going in.
+
+---
+
+## Data Dictionaries
+
+Complete column schemas for the two primary analytical tables (`layer1.csv` and `layer2.csv`) and a catalog of supporting processed tables in `data/processed/`. All types, ranges, and missing counts are verified directly against the committed CSV files.
+
+### Layer 1: `data/processed/layer1.csv` (18,720 rows x 19 columns)
+
+- **Grain:** one row per `province` x `year` x `quarter` x `ecosystem` (480 kept series x 39 years across 71 parent provinces; `Basilan` and `Batanes` have no kept series).
+- **Primary key:** `(province, year, quarter, ecosystem)`.
+
+| Column | Type | Units / Values | Missing | Meaning & Source |
+|---|---|---|---|---|
+| `province` | character | 71 parent provinces (1987 borders) | 0 | 1987 parent province name from `province_crosswalk.csv` (D12, D48). |
+| `region` | character | 17 PSA regions | 0 | PSA region of the parent province's latest assignment, including NIR (D48). |
+| `year` | integer | 1987 to 2025 | 0 | Calendar year of harvest (D20); 2025 PSA values are preliminary. |
+| `quarter` | integer | 1 to 4 (Q1=Jan-Mar to Q4=Oct-Dec) | 0 | Calendar quarter of harvest. |
+| `ecosystem` | character | `irrigated`, `rainfed` | 0 | Farm type reported by PSA (D03). |
+| `production_t` | numeric | metric tons; 0 to 820,877 | 0 | Quarterly unmilled palay harvest from PSA OpenSTAT `0012E4EVCP0`, aggregated to 1987 parents with BARMM residual restored to Cotabato (D42). |
+| `area_ha` | numeric | hectares; 0 to 130,169 | 0 | Quarterly area harvested from PSA OpenSTAT `0022E4EAHC0`, aggregated to 1987 parents. |
+| `yield_t_ha` | numeric | metric tons/ha; 0.157 to 7.472 | 298 | `production_t / area_ha`; blank where 0 t harvested on 0 ha (Task 2.2). |
+| `expected_t` | numeric | metric tons; 0 to 856,594.6 | 0 | Normal harvest from each series' best neutral-year trend (`linear`, `step`, or `loess`) chosen by LOYO RMSE with flat edges (D24, D53-D55). |
+| `anomaly_t` | numeric | metric tons; -206,187.5 to +184,512.6 | 0 | Harvest gap `production_t - expected_t`; negative values indicate loss (D22). |
+| `anomaly_pct` | numeric | percent; -100.0 to +1,622.2 | 634 | `100 * anomaly_t / expected_t`; blank where `expected_t < 500 t` to prevent tiny-base distortion (D56). |
+| `z_score` | numeric | standard deviations; -8.03 to +20.45 | 0 | `anomaly_t` divided by the series' LOYO neutral-anomaly SD; `z <= -2` flags an unusual drop (D31, D53). |
+| `oni_lag` | numeric | °C; -1.568 to +2.287 | 0 | Mean of the 6 monthly conventional ONI values (NOAA CPC ERSSTv6) from the 2 preceding quarters (D25, D41, D49). |
+| `enso_phase` | character | `El Nino`, `La Nina`, `Neutral` | 0 | ENSO phase from `oni_lag`: `>= 0.5` El Niño, `<= -0.5` La Niña, otherwise Neutral (D25). |
+| `event_id` | character | 12 IDs (`1987-88` to `2023-24`) | 13,898 | El Niño event identifier populated on all 4,822 El Niño rows; blank on Neutral and La Niña rows (Task 4.1, D60). |
+| `rain_mm` | numeric | millimeters; 4.2 to 3,233.3 | 480 | Quarterly area-weighted CHIRPS v2.0 rainfall total per parent province; blank in 2025 because ERDDAP CHIRPS ends Feb 2025 (D26, D50). |
+| `rain_anom_pct` | numeric | percent; -84.0 to +284.8 | 480 | Percent deviation of `rain_mm` from the province-quarter 1991-2020 normal; blank in 2025 (D26). |
+| `wet_shock` | logical | `TRUE` (553), `FALSE` (17,687) | 480 | `TRUE` where quarterly rainfall `rain_z >= 2` (typhoon/flood sensitivity flag, D46); blank in 2025. |
+| `poverty_pct` | numeric | percent; 0.5 to 47.6 | 0 | PSA 2023 population poverty incidence, population-weighted to 1987 parents (D28, D45); priority score only, never a model input (D08). |
+
+### Layer 2: `data/processed/layer2.csv` (1,376 rows x 13 columns)
+
+- **Grain:** one row per `province` x `ecosystem` x `event_id` over each event's Q1-Q2 dry-season El Niño quarters (69 provinces x 12 events, after dropping 30 rows below the 500 t/quarter floor; `Basilan`, `Batanes`, `Sulu`, and `Tawi-tawi` have no dry-season series).
+- **Primary key:** `(province, ecosystem, event_id)`.
+
+| Column | Type | Units / Values | Missing | Meaning & Source |
+|---|---|---|---|---|
+| `province` | character | 69 parent provinces | 0 | 1987 parent province name (D12, D48). Four provinces (`Basilan`, `Batanes`, `Sulu`, `Tawi-tawi`) are unranked in Q1-Q2 (D73). |
+| `region` | character | 17 PSA regions | 0 | PSA region of the parent province (D48). |
+| `ecosystem` | character | `irrigated` (821), `rainfed` (555) | 0 | Farm type (D03). |
+| `event_id` | character | 12 IDs (`1987-88` to `2023-24`) | 0 | El Niño event identifier from `events.csv` (D29, D60). |
+| `n_quarters` | integer | 1 to 4 quarters | 0 | Count of Q1-Q2 dry-season El Niño quarters summed for the row (D57). |
+| `expected_t` | numeric | metric tons; 500.1 to 1,599,055 | 0 | Sum of `expected_t` across the row's Q1-Q2 quarters; all rows meet `>= 500 t * n_quarters` (D61 a). |
+| `actual_t` | numeric | metric tons; 0 to 1,784,118 | 0 | Sum of actual `production_t` across the row's Q1-Q2 quarters (D57). |
+| `loss_t` | numeric | metric tons; -224,116.5 to +185,062.9 | 0 | `actual_t - expected_t` over the event's Q1-Q2 quarters; negative values indicate loss. |
+| `loss_pct` | numeric | percent; -100.0 to +600.5 | 0 | `100 * loss_t / expected_t`; primary outcome variable modeled in Phase 6 (D57, D58). |
+| `oni_peak` | numeric | °C; 0.71 to 2.59 | 0 | Peak 3-month conventional ONI (ERSSTv6) in the event's feeding window (D60). |
+| `less_certain` | logical | `TRUE` (335), `FALSE` (1,041) | 0 | `TRUE` for pre-1998 events (`1987-88`, `1991-92`, `1994-95`) affected by flat-edge baselines or the 1994 calendar shift (D60). |
+| `irrigated_share` | numeric | proportion (0-1); 0.025 to 1.000 | 109 | Province irrigated share of harvested area over the 3 calendar years before the event (D32, D61 b); blank on all 109 rows of `1987-88`. |
+| `high_risk` | logical | `TRUE` (623), `FALSE` (753) | 0 | `TRUE` when `loss_pct <= -10%`; classification target for the Task 6.2 decision tree (D33). |
+
+### Other processed files
+
+| File | Grain | Rows x Cols | Purpose |
+|---|---|---|---|
+| `events.csv` | El Niño event | 12 x 13 | Master catalog of 1987-2025 El Niño runs, Q1-Q2 counts, peak conventional ONI, certainty flags, and NOAA episode match (Task 4.1). |
+| `province_crosswalk.csv` | Source x place code | 269 x 7 | Maps PSA harvest codes, PSGC map polygons, and PSA poverty rows to the 73 parent provinces of 1987 with explicit merge rules (Task 2.1). |
+| `expected.csv` | Province x year x quarter x ecosystem | 18,720 x 8 | Neutral-year trend baselines (`expected_t`), winning method (`linear`, `step`, `loess`), flat-edge flag, and LOYO predictions (Task 3.1). |
+| `province_typical_loss.csv` | Province x ecosystem | 118 x 14 | Mixed-model typical dry-season El Niño loss %, 80% typical and next-event intervals, regional means, and risk tiers across 11 events (Task 6.5, `MODEL.md → 6.5`). |
+| `scenarios.csv` | Scenario x province x ecosystem | 354 x 21 | 2027 Q1-Q2 tonnes at risk, milled rice, people-fed equivalents (eaten and available), and ONI 2.4 / 2.6 / 3.0 what-if sensitivities (Task 7.1, `MODEL.md → 7.1`). |
+| `priority_lists.csv` | Basis x scenario x list x province | 1,104 x 16 | Province-level priority rankings (`main`, `tonnes`, `loss_pct`, `tonnes_x_poverty`), robust flags, and 5,000-draw stability shares (Task 7.2, `MODEL.md → 7.2`). |
+| `vhi_quarterly.csv` | Province x year x quarter | 10,850 x 7 | NOAA STAR rice-masked quarterly VHI and 1991-2020 anomalies for 70 parents; independent satellite validation of the loss map (Task 6.6, `MODEL.md → 6.6`). |
+
+Phase 2 also saves six intermediate tables documented in Sections 2.2-2.5 (`psa_clean.csv` 18,720 x 8; `dropped_series.csv` 104 x 6; `oni_quarterly.csv` 156 x 4; `rain_quarterly.csv` 11,388 x 7; `poverty_parent.csv` 73 x 6; and `boundaries_1987.geojson`, 73 parent polygons), and Phase 6 saves three fitted model objects (`model_lm.rds`, `model_tree.rds`, `model_mixed.rds`).
+
