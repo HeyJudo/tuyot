@@ -35,7 +35,7 @@ function buildSteps(nat: NationalSummary): StoryStep[] {
       value: "44.5%",
       tone: "#c2452d",
       sentence:
-        "of yearly palay is harvested Jan–Jun, the months El Niño dries fields. That is 9.42M t in a normal dry season.",
+        "of yearly palay is harvested Jan–Jun, the months El Niño dries fields. That is 9.42M t palay in a normal dry season.",
     },
     {
       num: "02",

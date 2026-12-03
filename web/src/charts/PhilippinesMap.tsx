@@ -11,7 +11,7 @@ import type {
   RankingLens,
   ScenariosData,
 } from "../data/types";
-import { mapFill, TIER_COLOR, LOSS_RAMP, GAIN_FILL, UNRANKED_FILL } from "../lib/explorer";
+import { mapFill, whatIfLine, TIER_COLOR, LOSS_RAMP, GAIN_FILL, UNRANKED_FILL } from "../lib/explorer";
 import type { ExplorerState } from "../lib/explorer";
 export { TIER_COLOR, LOSS_RAMP, GAIN_FILL, UNRANKED_FILL } from "../lib/explorer";
 
@@ -455,7 +455,7 @@ function MapTooltip({
   scenario: OniScenarioKey;
   scenarios: ScenariosData;
 }) {
-  const whatIf = scenario !== "typical" ? scenarios.by_oni[scenario]?.[record.slug] : undefined;
+  const whatIf = whatIfLine(record, scenario, scenarios);
   const gain = record.typical_gain;
 
   return (
@@ -485,8 +485,8 @@ function MapTooltip({
             )}
             {whatIf && (
               <Row
-                label={`ONI ${scenario === "3" ? "3.0" : scenario} what-if`}
-                value={`${formatInt(whatIf.milled_t)} t`}
+                label={`${whatIf.label}${whatIf.extrapolation ? " (extrapolation)" : ""}`}
+                value={`${formatInt(whatIf.milled_t)} t milled`}
                 color="#b07418"
               />
             )}

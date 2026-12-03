@@ -108,7 +108,7 @@ export function whatIfLine(
   scenario: OniScenarioKey,
   scenarios: ScenariosData,
 ): WhatIfLine | null {
-  if (scenario === "typical" || !p.ranked) return null;
+  if (scenario === "typical" || !p.ranked || p.typical_gain) return null;
   const s = scenarios.by_oni[scenario]?.[p.slug];
   if (!s) return null;
   return {

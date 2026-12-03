@@ -61,6 +61,11 @@ check("help state full colouring", () => {
 
 check("what-if null for typical", () => assert.equal(whatIfLine(iloilo, "typical", sc), null));
 check("what-if null for unranked", () => assert.equal(whatIfLine(sulu, "2.6", sc), null));
+check("what-if null for typical-gain province", () => {
+  const gainers = ps.filter((p: { typical_gain: boolean; ranked: boolean }) => p.typical_gain && p.ranked);
+  assert.ok(gainers.length > 0);
+  for (const p of gainers) assert.equal(whatIfLine(p, "2.4", sc), null);
+});
 check("what-if 3.0 flagged extrapolation", () => {
   const w = whatIfLine(iloilo, "3", sc);
   assert.ok(w);

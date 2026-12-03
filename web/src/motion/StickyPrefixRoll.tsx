@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight } from "@phosphor-icons/react";
+import { useReducedMotion } from "motion/react";
 import type { FirmCoreEntry } from "../data/types";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -14,13 +15,13 @@ export interface StickyPrefixRollProps {
 export function StickyPrefixRoll({ firmCore, onSelectProvince }: StickyPrefixRollProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const [activeIndex, setActiveIndex] = useState<number>(0);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
 
     const ctx = gsap.context(() => {
       const items = gsap.utils.toArray<HTMLElement>("[data-firm-core-row]");
@@ -34,7 +35,9 @@ export function StickyPrefixRoll({ firmCore, onSelectProvince }: StickyPrefixRol
         });
       });
       // Stack reveal: hold the bridge's last screen while the explorer slides up over it.
-      ScrollTrigger.create({ trigger: el, start: "bottom bottom", end: "+=100%", pin: true, pinSpacing: false });
+      if (!reduced) {
+        ScrollTrigger.create({ trigger: el, start: "bottom bottom", end: "+=100%", pin: true, pinSpacing: false });
+      }
     }, el);
 
     return () => ctx.revert();
@@ -63,7 +66,8 @@ export function StickyPrefixRoll({ firmCore, onSelectProvince }: StickyPrefixRol
           <div className="lg:col-span-7">
             <ul className="space-y-4 lg:space-y-8">
               {firmCore.map((entry, idx) => {
-                const isActive = idx === activeIndex;
+                // Reduced motion: no scroll-driven highlight, every name fully readable.
+                const isActive = reduceMotion || idx === activeIndex;
                 return (
                   <li key={entry.slug} data-firm-core-row>
                     <button

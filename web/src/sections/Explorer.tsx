@@ -53,7 +53,7 @@ function SearchBox({ provinces, onPick }: { provinces: ProvinceRecord[]; onPick:
         onKeyDown={(e) => {
           if (e.key === "ArrowDown") {
             e.preventDefault();
-            setCursor((c) => Math.min(c + 1, matches.length - 1));
+            setCursor((c) => Math.min(c + 1, Math.max(0, matches.length - 1)));
           } else if (e.key === "ArrowUp") {
             e.preventDefault();
             setCursor((c) => Math.max(c - 1, 0));
@@ -69,6 +69,7 @@ function SearchBox({ provinces, onPick }: { provinces: ProvinceRecord[]; onPick:
         aria-expanded={query.trim().length > 0}
         aria-controls="province-search-results"
         aria-autocomplete="list"
+        aria-activedescendant={matches[cursor] ? `province-option-${matches[cursor].slug}` : undefined}
         className="h-14 w-full rounded-full border border-black/[0.12] bg-white pl-14 pr-12 text-[17px] text-[#111814] placeholder:text-[#98a09b] focus:border-[#111814] focus:outline-none"
       />
       {query && (
@@ -81,31 +82,34 @@ function SearchBox({ provinces, onPick }: { provinces: ProvinceRecord[]; onPick:
           <X size={16} />
         </button>
       )}
-      {query.trim() && (
+      {query.trim() && matches.length === 0 && (
+        <p role="status" className="absolute left-0 right-0 top-[calc(100%+8px)] z-30 rounded-[20px] border border-black/[0.08] bg-white px-5 py-3 text-[14px] text-[#525b56] shadow-[0_16px_40px_-12px_rgba(17,24,20,0.18)]">
+          No province matches "{query.trim()}".
+        </p>
+      )}
+      {query.trim() && matches.length > 0 && (
         <ul
           id="province-search-results"
           role="listbox"
           className="absolute left-0 right-0 top-[calc(100%+8px)] z-30 overflow-hidden rounded-[20px] border border-black/[0.08] bg-white py-2 shadow-[0_16px_40px_-12px_rgba(17,24,20,0.18)]"
         >
-          {matches.length === 0 ? (
-            <li className="px-5 py-3 text-[14px] text-[#525b56]">No province matches "{query.trim()}".</li>
-          ) : (
-            matches.map((p, i) => (
-              <li key={p.slug} role="option" aria-selected={i === cursor}>
-                <button
-                  type="button"
-                  onMouseEnter={() => setCursor(i)}
-                  onClick={() => pick(p.slug)}
-                  className={`flex w-full items-baseline justify-between gap-3 px-5 py-2.5 text-left ${
-                    i === cursor ? "bg-black/[0.035]" : ""
-                  }`}
-                >
-                  <span className="text-[15px] text-[#111814]">{p.province}</span>
-                  <span className="type-label">{regionLabel(p.region)}</span>
-                </button>
-              </li>
-            ))
-          )}
+          {matches.map((p, i) => (
+            <li
+              key={p.slug}
+              id={`province-option-${p.slug}`}
+              role="option"
+              aria-selected={i === cursor}
+              onMouseEnter={() => setCursor(i)}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => pick(p.slug)}
+              className={`flex cursor-pointer items-baseline justify-between gap-3 px-5 py-2.5 ${
+                i === cursor ? "bg-black/[0.035]" : ""
+              }`}
+            >
+              <span className="text-[15px] text-[#111814]">{p.province}</span>
+              <span className="type-label">{regionLabel(p.region)}</span>
+            </li>
+          ))}
         </ul>
       )}
     </div>
@@ -138,8 +142,10 @@ export function Explorer({ summary, provinces, scenarios, boundaries, selectedSl
   const natRainPct = summary.national.by_ecosystem.find((e) => e.ecosystem === "rainfed")?.loss_pct ?? 0;
 
   const pick = (slug: string) => onSelectSlug(slug);
-  const closeCard = () => {
+  const goFind = () => {
     onSelectSlug(null);
+    setScenario("typical");
+    setView("map");
     setState("find");
   };
   const openHelp = () => {
@@ -191,7 +197,7 @@ export function Explorer({ summary, provinces, scenarios, boundaries, selectedSl
                   scenarios={scenarios}
                   natIrrPct={natIrrPct}
                   natRainPct={natRainPct}
-                  onClose={closeCard}
+                  onClose={goFind}
                   onBackToHelp={cameFromHelp ? openHelp : null}
                 />
               </motion.div>
@@ -203,7 +209,7 @@ export function Explorer({ summary, provinces, scenarios, boundaries, selectedSl
                   <h2 className="type-headline">Help goes first</h2>
                   <button
                     type="button"
-                    onClick={() => setState("find")}
+                    onClick={goFind}
                     aria-label="Back to search"
                     className="pressable rounded-full p-2 text-[#525b56] hover:bg-black/[0.04] hover:text-[#111814]"
                   >
