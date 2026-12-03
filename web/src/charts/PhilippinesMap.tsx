@@ -11,6 +11,8 @@ import type {
   RankingLens,
   ScenariosData,
 } from "../data/types";
+import { fillFor, TIER_COLOR, LOSS_RAMP, GAIN_FILL, UNRANKED_FILL } from "../lib/explorer";
+export { TIER_COLOR, LOSS_RAMP, GAIN_FILL, UNRANKED_FILL } from "../lib/explorer";
 
 /* ------------------------------------------------------------------ */
 /* Shared display helpers (formatting only, no statistics)             */
@@ -58,59 +60,8 @@ export function formatCompact(n: number): string {
   return Math.round(n).toLocaleString("en-US");
 }
 
-export const TIER_COLOR: Record<ProvinceRecord["tier"], string> = {
-  "Likely High": "#c2452d",
-  Uncertain: "#525b56",
-  "Typical Gain": "#3b7a6c",
-  Unranked: "#b07418",
-};
-
-export const LOSS_RAMP = ["#8d281b", "#d0532d", "#f39b60", "#fbd8b7"] as const;
-export const GAIN_FILL = "#c0dcd5";
-export const UNRANKED_FILL = "#ecece9";
-
 const PRIORITY = "#54278f";
 const INK = "#111814";
-
-function rankBin(rank: number): number {
-  if (rank <= 7) return 0;
-  if (rank <= 14) return 1;
-  if (rank <= 30) return 2;
-  return 3;
-}
-
-/** What-if bins on exported unvalidated ONI % loss. */
-function whatIfBin(lossPct: number): number {
-  if (lossPct >= 25) return 0;
-  if (lossPct >= 18) return 1;
-  if (lossPct >= 12) return 2;
-  return 3;
-}
-
-function fillFor(
-  p: ProvinceRecord,
-  lens: RankingLens,
-  scenario: OniScenarioKey,
-  scenarios: ScenariosData,
-): string {
-  if (scenario !== "typical") {
-    if (!p.ranked) return UNRANKED_FILL;
-    const s = scenarios.by_oni[scenario]?.[p.slug];
-    if (!s) return UNRANKED_FILL;
-    if (s.loss_pct <= 0) return GAIN_FILL;
-    return LOSS_RAMP[whatIfBin(s.loss_pct)];
-  }
-  if (lens === "actual_2324") {
-    const r = p.ranks.actual_2324;
-    if (!p.actual_2324 || r == null) return UNRANKED_FILL;
-    if (p.actual_2324.palay_loss_t <= 0) return GAIN_FILL;
-    return LOSS_RAMP[rankBin(r)];
-  }
-  if (!p.ranked) return UNRANKED_FILL;
-  if (p.typical_gain) return GAIN_FILL;
-  const r = p.ranks[lens];
-  return r == null ? UNRANKED_FILL : LOSS_RAMP[rankBin(r)];
-}
 
 export const LENS_SHORT: Record<RankingLens, string> = {
   main: "Composite rank",
