@@ -1,8 +1,8 @@
-import { memo, useCallback, useId, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { geoMercator, geoPath } from "d3-geo";
 import type { Feature, MultiPolygon, Polygon, Position } from "geojson";
-import { AnimatePresence, motion, useMotionValue, useReducedMotion } from "motion/react";
+import { AnimatePresence, animate, motion, useMotionTemplate, useMotionValue, useReducedMotion } from "motion/react";
 import type {
   BoundariesGeoJSON,
   OniScenarioKey,
@@ -11,7 +11,8 @@ import type {
   RankingLens,
   ScenariosData,
 } from "../data/types";
-import { fillFor, TIER_COLOR, LOSS_RAMP, GAIN_FILL, UNRANKED_FILL } from "../lib/explorer";
+import { mapFill, TIER_COLOR, LOSS_RAMP, GAIN_FILL, UNRANKED_FILL } from "../lib/explorer";
+import type { ExplorerState } from "../lib/explorer";
 export { TIER_COLOR, LOSS_RAMP, GAIN_FILL, UNRANKED_FILL } from "../lib/explorer";
 
 /* ------------------------------------------------------------------ */
@@ -155,6 +156,10 @@ export interface PhilippinesMapProps {
   selectedSlug: string | null;
   onHoverSlug: (slug: string | null) => void;
   onSelectSlug: (slug: string) => void;
+  state: ExplorerState;
+  outlineSlugs: string[];
+  zoomToSlug: string | null;
+  showLegend: boolean;
 }
 
 export function PhilippinesMap({
@@ -167,6 +172,10 @@ export function PhilippinesMap({
   selectedSlug,
   onHoverSlug,
   onSelectSlug,
+  state,
+  outlineSlugs,
+  zoomToSlug,
+  showLegend,
 }: PhilippinesMapProps) {
   const reduceMotion = useReducedMotion();
   const rawId = useId();
@@ -197,30 +206,43 @@ export function PhilippinesMap({
     const path = geoPath(projection);
     const shapes: Shape[] = features.map((f) => ({ slug: f.properties.slug, d: path(f) ?? "" }));
     const shapeBySlug = new Map(shapes.map((s) => [s.slug, s.d]));
-    return { projection, silhouette: path(collection) ?? "", shapes, shapeBySlug };
+    const boundsBySlug = new Map(features.map((f) => [f.properties.slug, path.bounds(f)]));
+    return { projection, silhouette: path(collection) ?? "", shapes, shapeBySlug, boundsBySlug };
   }, [boundaries]);
-
-  const centroids = useMemo(() => {
-    const m = new Map<string, [number, number]>();
-    for (const p of provinces) {
-      const xy = geo.projection(p.centroid);
-      if (xy) m.set(p.slug, [xy[0], xy[1]]);
-    }
-    return m;
-  }, [provinces, geo]);
 
   const fills = useMemo(() => {
     const m = new Map<string, string>();
-    for (const p of provinces) m.set(p.slug, fillFor(p, lens, scenario, scenarios));
+    for (const p of provinces) m.set(p.slug, mapFill(p, state, selectedSlug, lens, scenario, scenarios));
     return m;
-  }, [provinces, lens, scenario, scenarios]);
+  }, [provinces, state, selectedSlug, lens, scenario, scenarios]);
 
-  const pinSlugs = useMemo(() => {
-    return provinces
-      .filter((p) => p.ranks[lens] != null && (p.ranks[lens] as number) <= 7)
-      .sort((a, b) => (a.ranks[lens] as number) - (b.ranks[lens] as number))
-      .map((p) => p.slug);
-  }, [provinces, lens]);
+  // Spring zoom on the viewBox. Starts from the live value, so a new pick mid-zoom redirects smoothly.
+  const vbX = useMotionValue(0);
+  const vbY = useMotionValue(0);
+  const vbW = useMotionValue(VIEW_W);
+  const vbH = useMotionValue(VIEW_H);
+  const viewBox = useMotionTemplate`${vbX} ${vbY} ${vbW} ${vbH}`;
+  useEffect(() => {
+    let target = [0, 0, VIEW_W, VIEW_H];
+    const b = zoomToSlug ? geo.boundsBySlug.get(zoomToSlug) : undefined;
+    if (b) {
+      const aspect = VIEW_W / VIEW_H;
+      let w = Math.max((b[1][0] - b[0][0]) * 3, VIEW_W / 4);
+      let h = Math.max((b[1][1] - b[0][1]) * 3, VIEW_H / 4);
+      if (w / h > aspect) h = w / aspect;
+      else w = h * aspect;
+      w = Math.min(w, VIEW_W);
+      h = Math.min(h, VIEW_H);
+      const cx = (b[0][0] + b[1][0]) / 2;
+      const cy = (b[0][1] + b[1][1]) / 2;
+      target = [cx - w / 2, cy - h / 2, w, h];
+    }
+    const opts = reduceMotion
+      ? { duration: 0 }
+      : { type: "spring" as const, bounce: 0, duration: 0.7 };
+    const controls = [vbX, vbY, vbW, vbH].map((mv, i) => animate(mv, target[i], opts));
+    return () => controls.forEach((c) => c.stop());
+  }, [zoomToSlug, geo, reduceMotion, vbX, vbY, vbW, vbH]);
 
   const placeTip = useCallback(
     (clientX: number, clientY: number) => {
@@ -266,8 +288,6 @@ export function PhilippinesMap({
 
   const hoveredD = hoveredSlug ? geo.shapeBySlug.get(hoveredSlug) : undefined;
   const selectedD = selectedSlug ? geo.shapeBySlug.get(selectedSlug) : undefined;
-  const selectedXY = selectedSlug ? centroids.get(selectedSlug) : undefined;
-  const selectedRecord = selectedSlug ? bySlug.get(selectedSlug) : undefined;
   const tipRecord = tipSlug ? bySlug.get(tipSlug) : undefined;
   const isWhatIf = scenario !== "typical";
 
@@ -291,8 +311,8 @@ export function PhilippinesMap({
         ref={containerRef}
         className="relative h-[min(132vw,820px)] w-full lg:h-[clamp(620px,82vh,860px)]"
       >
-        <svg
-          viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+        <motion.svg
+          viewBox={viewBox}
           preserveAspectRatio="xMidYMid meet"
           className="h-full w-full select-none"
           role="img"
@@ -332,6 +352,21 @@ export function PhilippinesMap({
           </motion.g>
 
           {/* Highlight overlays drawn above neighbours so strokes never clip */}
+          {outlineSlugs.map((slug) => {
+            const d = geo.shapeBySlug.get(slug);
+            return d ? (
+              <path
+                key={`outline-${slug}`}
+                d={d}
+                fill="none"
+                stroke={PRIORITY}
+                strokeWidth={1.5}
+                vectorEffect="non-scaling-stroke"
+                strokeLinejoin="round"
+                pointerEvents="none"
+              />
+            ) : null;
+          })}
           {hoveredD && hoveredSlug !== selectedSlug && (
             <path
               d={hoveredD}
@@ -354,69 +389,7 @@ export function PhilippinesMap({
               pointerEvents="none"
             />
           )}
-
-          {/* Elevated pins: active lens top 7 */}
-          <g pointerEvents="none">
-            {pinSlugs.map((slug, i) => {
-              const xy = centroids.get(slug);
-              if (!xy || slug === selectedSlug) return null;
-              return (
-                <g key={`${lens}-${slug}`} transform={`translate(${xy[0]},${xy[1]})`}>
-                  <motion.g
-                    initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ type: "spring", bounce: 0, duration: 0.5, delay: reduceMotion ? 0 : i * 0.035 }}
-                  >
-                    <circle r={1.6} fill={INK} opacity={0.55} />
-                    <line y1={0} y2={-18} stroke={PRIORITY} strokeWidth={1} vectorEffect="non-scaling-stroke" />
-                    <circle cy={-18} r={4} fill={PRIORITY} stroke="#ffffff" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
-                  </motion.g>
-                </g>
-              );
-            })}
-
-            {selectedXY && selectedRecord && (
-              <g key={`sel-${selectedSlug}`} transform={`translate(${selectedXY[0]},${selectedXY[1]})`}>
-                <motion.g
-                  initial={reduceMotion ? false : { opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ type: "spring", bounce: 0, duration: 0.45 }}
-                >
-                  <circle r={1.8} fill={INK} opacity={0.7} />
-                  <line y1={0} y2={-24} stroke={PRIORITY} strokeWidth={1.2} vectorEffect="non-scaling-stroke" />
-                  {!reduceMotion && (
-                    <motion.circle
-                      cy={-24}
-                      fill="none"
-                      stroke={PRIORITY}
-                      strokeWidth={1}
-                      vectorEffect="non-scaling-stroke"
-                      initial={{ r: 5, opacity: 0.55 }}
-                      animate={{ r: 15, opacity: 0 }}
-                      transition={{ duration: 1.8, repeat: Infinity, ease: [0.22, 1, 0.36, 1] }}
-                    />
-                  )}
-                  <circle cy={-24} r={9} fill={PRIORITY} opacity={0.12} />
-                  <circle cy={-24} r={5} fill={PRIORITY} stroke="#ffffff" strokeWidth={1.6} vectorEffect="non-scaling-stroke" />
-                  <text
-                    x={11}
-                    y={-20}
-                    fontSize={13}
-                    fontWeight={600}
-                    fill={INK}
-                    stroke="#ffffff"
-                    strokeWidth={3.5}
-                    strokeLinejoin="round"
-                    paintOrder="stroke"
-                    style={{ letterSpacing: "-0.01em" }}
-                  >
-                    {selectedRecord.province}
-                  </text>
-                </motion.g>
-              </g>
-            )}
-          </g>
-        </svg>
+        </motion.svg>
 
         {/* Pointer-following tooltip */}
         <AnimatePresence>
@@ -436,7 +409,8 @@ export function PhilippinesMap({
         </AnimatePresence>
       </div>
 
-      {/* Legend */}
+      {/* Legend (only where the map is coloured by rank) */}
+      {showLegend && (
       <div className="mt-4 lg:absolute lg:bottom-2 lg:left-0 lg:mt-0">
         <p className="mb-2 text-[12px] font-medium text-[#525b56]">{legend.caption}</p>
         <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[11.5px] text-[#525b56] tabular-nums">
@@ -458,11 +432,12 @@ export function PhilippinesMap({
             {legend.unranked}
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full" style={{ background: PRIORITY }} />
-            Top 7 pin
+            <span className="h-2.5 w-2.5 rounded-[2px] border-[1.5px]" style={{ borderColor: PRIORITY }} />
+            Firm core
           </span>
         </div>
       </div>
+      )}
     </div>
   );
 }
