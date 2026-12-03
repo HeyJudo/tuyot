@@ -2517,9 +2517,9 @@ export function StoryStage({ beat, story, summary }: StoryStageProps) {
       <AnimatePresence mode="wait">
         <motion.div
           key={clampedBeat}
-          initial={reduceMotion ? false : { opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+          initial={reduceMotion ? false : { opacity: 0, scale: 0.98 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0 }}
           transition={transition}
           className="w-full"
         >

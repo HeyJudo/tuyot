@@ -27,6 +27,13 @@ declare module "@phosphor-icons/react" {
   export const MapTrifold: Icon;
   export const MinusCircle: Icon;
   export const SlidersHorizontal: Icon;
+  export const Drop: Icon;
+  export const Grains: Icon;
+  export const Planet: Icon;
+  export const Scales: Icon;
+  export const SunDim: Icon;
+  export const Target: Icon;
+  export const Thermometer: Icon;
   export const Warning: Icon;
   export const WarningCircle: Icon;
   export const X: Icon;
