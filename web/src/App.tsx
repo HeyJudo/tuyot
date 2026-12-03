@@ -92,6 +92,7 @@ export default function App() {
           firmCore={data.summary.firm_core}
           onSelectProvince={handleJumpToProvince}
         />
+        <div className="relative z-10 rounded-t-[24px] bg-white shadow-[0_-24px_48px_rgba(17,24,20,0.06)]">
         <Explorer
           summary={data.summary}
           provinces={data.provinces}
@@ -100,6 +101,7 @@ export default function App() {
           selectedSlug={selectedSlug}
           onSelectSlug={setSelectedSlug}
         />
+        </div>
         <GuardrailsFooter summary={data.summary} />
       </main>
     </SmoothScroll>
