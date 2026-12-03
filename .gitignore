@@ -13,3 +13,4 @@ data/raw/
 
 # Local agent settings
 .claude/settings.local.json
+.superpowers/
